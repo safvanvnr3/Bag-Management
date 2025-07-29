@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RMS Bag Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>📦 Receive Bag</h1>
+  
+  <form id="receiveForm">
+    <label for="bagNumber">Bag Number:</label>
+    <input type="text" id="bagNumber" required>
+    
+    <label for="office">Originating Office:</label>
+    <select id="office" required>
+      <option value="">Select Office</option>
+      <option value="Office A">Office A</option>
+      <option value="Office B">Office B</option>
+      <option value="Office C">Office C</option>
+    </select>
+
+    <button type="submit">Receive Bag</button>
+  </form>
+
+  <h2>📋 Received Bags</h2>
+  <ul id="bagList"></ul>
+
+  <script src="script.js"></script>
+</body>
+</html>
