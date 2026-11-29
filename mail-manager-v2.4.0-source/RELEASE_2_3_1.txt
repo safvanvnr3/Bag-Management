@@ -1,0 +1,24 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.3.1 (based on v2.3.0)
+
+1. Default ML / Default Bag entries: adding and removing them is admin only
+   (server enforced; the buttons are hidden for users). Users still enter
+   counts, bag numbers and notes in those rows.
+2. Section/RTN ML pages: the From office suggestion list (scan form, + Add ML,
+   default entry forms) shows the From offices most used for that destination
+   first — counted from entries in all saved Sets — then the other names.
+3. Mail List (handover) PDF: Loose Bags columns are now Closed By | To Office |
+   No. of Bags | Bag Type | Bag Numbers; "Handed Over By" is "Prepared By".
+   Layout marker handover-v6 (older PDFs show as Older version).
+4. Sidebar "Handover" renamed "Section/RTN ML" (page title and links too).
+5. Owners: Sets saved before logins existed keep a blank owner. Blank-owner
+   Sets are shared: any logged-in user may edit them; only an admin may delete
+   them. When upgrading from v2.3.0, Sets that were assigned to the first
+   admin at setup are set back to blank once; Sets created by a logged-in
+   user keep their owner.
+6. MMS Bag Sorter: "For Despatching in APT" switch, ON by default and
+   remembered on this computer. ON: Tirurangadi SO, TanurMBR SO, Parpanangadi
+   SO are sorted into VENGARA and Abdurahiman Nagar SO into VELIMUKKU for the
+   MMS counts, Copy, CSV, Count PDF and Mail List PDF, whatever MMS the office
+   master gives them. OFF: the office master decides. The panel lists which of
+   these offices were found in the master.
+7. Sorter CSV: two columns, Office and Bag Number (same order as Copy).
