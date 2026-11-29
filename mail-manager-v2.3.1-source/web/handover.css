@@ -1,0 +1,21 @@
+/* v2.2.0 Mail List Handover */
+.handover-intro{margin:4px 0 14px}
+.handover-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.handover-group .panel-top{margin-bottom:10px}
+.dest-buttons{display:flex;flex-direction:column;gap:8px}
+.dest-button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:12px 14px;border-radius:8px}
+.dest-button strong{font-size:15px;line-height:1.25;word-break:break-word}
+.dest-button small{font-size:12px;opacity:.75}
+.handover-manage{margin-top:14px}
+.handover-head h2{margin:8px 0 2px}
+.handover-head .toolbar{flex-wrap:wrap;gap:8px}
+.handover-stats{margin:14px 0 6px}
+#handoverState.warning{font-weight:600}
+.handover-table td{vertical-align:top}
+.handover-table input{width:100%;min-width:70px;box-sizing:border-box}
+.handover-table input[data-f="note"]{min-width:150px}
+.handover-table textarea{width:100%;min-width:170px;box-sizing:border-box;font:600 14px/1.45 Consolas,"Courier New",monospace;text-transform:uppercase;resize:vertical}
+.handover-table tr.unsaved td{background:var(--theme-soft,#fff8e1)}
+.handover-table small[data-hint]{display:block;margin-top:3px}
+.handover-table small.error{color:var(--theme-danger,#b00020)}
+.handover-subhead{font-size:17px;margin:22px 0 8px}

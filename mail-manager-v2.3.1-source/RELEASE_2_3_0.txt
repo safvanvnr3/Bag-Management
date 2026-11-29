@@ -1,0 +1,56 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.3.0
+Based on v2.2.0. Implements the approved Change Plan (v2.2.0 -> v2.3.0).
+Open questions in the plan used their stated defaults: master data can be
+changed by every user with password confirmation; the one-Set-per-day rule
+applies to admins too. Item 14 was empty.
+
+A. LOGIN, ADMIN, PERMISSIONS (items 1, 2, 3, 4, 10)
+- Employee ID + password login; "First Admin Setup" when no users exist.
+  Passwords: PBKDF2-SHA256 (200,000 iterations, random salt) in SQLite.
+  Session: HttpOnly cookie, 12 hours; Logout ends it. Disabling a user or
+  resetting their password ends their sessions.
+- Every API call, PDF download, backup download and recovery download is
+  checked on the server. Admin-only: users, activity log, restore/recover
+  backups, restore deleted Sets, reopen locked Sets. Backup download remains
+  available to every logged-in user (so anyone can keep a safety copy).
+- Admin tab: Users (add, rename, reset password, disable/enable, role),
+  All Sets with owner, Activity log (logins, Set changes, MASTER changes,
+  restores). At least one active admin is always kept.
+- One Set per Set Date: new Set, date change, and restore of a deleted Set
+  are refused when another (non-deleted) Set has that date, with its owner.
+  On start, today's Set opens if it exists. Older duplicate-date Sets are kept.
+  Backup / recovery imports keep adding Sets (data safety) even if a date
+  repeats; use admin judgement there.
+- Ownership: sets.created_by. Old Sets belong to the first admin. Users can
+  edit/delete only their own Sets (bags, MLs, handover, notes, receipts,
+  sorter batches); other Sets are read only with "Owner: … — read only".
+  Restored Sets keep their owner if that user exists, else the restoring admin.
+- Master data: add/edit/delete of office, bag type, MMS route or RMS/ICH/
+  Section shows the red warning, requires Employee ID + password (verified
+  by the server) and "I understand"; logged as MASTER-… in the activity log.
+
+B. PDFs (items 5-9) — Handover style: Helvetica-Bold, pure black with a thin
+   outline, 10.5 pt body, grey table headers, 0.9 pt black borders, Page X of Y.
+- Handover: title "Mail List"; the Loose Bags / MLs / Total lines under the
+  header are removed; totals only at the end (layout marker handover-v5).
+- MMS Mail List (both formats): Handover fonts/borders/grey headers; layout
+  and columns unchanged (layout markers mail-list-v4, regular-mail-v2).
+  Covering keeps its 12 pt size (bold).
+- Sorter Mail List: Handover style. Sorter Bag Count Report: two columns per
+  page; MMS groups fill the left column, then the right, then the next page.
+- Older PDFs stay in history as "Older version"; regenerate when needed.
+
+C. ABSTRACT (items 11, 12)
+- Receipt side: MMS Side or Section / RTN (old receipts = MMS Side), separate
+  tables and Print buttons.
+- Abstract page tabs: MMS Receipt, Section/RTN Receipt, MMS Despatch,
+  Handover ML Despatch (destination x bag type, MLs, bags in MLs, total).
+  Each prints a Handover-style PDF (landscape when there are many bag types).
+
+D. TECHNICAL
+- New: auth.py, web/auth.js, auth.css, abstract.js, abstract-pdf.js,
+  pdf-style.js. Database: users, sessions, audit tables; sets.created_by.
+  Automatic recovery copy "before-v2-3-0" is taken before the migration.
+- Launcher: running.json now carries a launcher key so a later version can
+  stop this one safely; switching from v2.2.0 works as before.
+- No new EXE; bundled runtime unchanged.
