@@ -1,0 +1,178 @@
+HISTORICAL REPORTS ONLY. Current results: TEST_REPORT_2_0_12.txt
+
+TIRUR RMS MAIL MANAGER v2.0.9 — OFFICE-WISE ML NOTES
+Date: 2026-11-02
+
+WHAT CHANGED
+- Added manual Add/Edit/Delete Note per office, from Bag Entry > Office totals.
+- Notes stored in each Set keyed by stable office ID; SQLite migration retains
+  old sets and auto-adds notes column. No note auto-copy to future Sets.
+- Notes validated server-side/client-side: up to 500 Unicode code points,
+  at most 25 lines, no control characters; locked sets cannot be edited.
+- Undo, JSON backup, SQLite ZIP backup/restore include note data.
+- MMS fingerprint includes only notes for offices with bags in that MMS.
+  Unaffected MMS/handovers are not marked stale; history is preserved.
+- Mail List PDF renders Unicode note content with canvas text shaping and
+  an embedded PNG; no standalone Malayalam font file is distributed.
+- Note rendered below bag table totals and above signature or on a new
+  labeled continuation page when insufficient space is available.
+- No security/PIN changes; no changes to ICH handover Mail List notes.
+
+TEST RESULTS
+- 50 desktop Python tests passed including 6 new office notes tests:
+  create/edit/delete, Malayalam, per-MMS stale, locked Set, invalid input,
+  legacy SQLite migration, ZIP/JSON backup, no carryover, Undo.
+- Online source/model tests: note editing, validation, per-MMS fingerprints,
+  English/Malayalam persistence; cross-platform JS/Python fingerprints matched.
+- PDF generator tested with original pdf-lib and a Node canvas stand-in:
+  no-note, English/Malayalam note, and note continuation page. Sample PDF
+  images inspected; bag totals and signatures not overlapped.
+- Browser E2E test was NOT possible in this environment: managed Chromium
+  blocks local test URLs by policy. Windows printer/barcode testing was NOT done.
+- Python & JavaScript syntax verified; ZIP integrity SHA/CRC checked.
+
+UPGRADE
+Back up, Exit application (not browser close), Extract All and run the new
+Start_Mail_Manager.cmd. Make a TEST Set and print a Malayalam note before duty.
+Online ZIP contains static files; it has NOT been published to the old site URL.
+
+PREVIOUS REPORT:
+TIRUR MAIL MANAGER v2.0.3 — ADDITIONAL TESTS
+- Existing office moved from one MMS route to another within active Set;
+  all bag totals retained; source route PDF fingerprint changed; another
+  saved Set retained its old route mapping. Undo restored previous mapping.
+- New RMS/ICH/Section destination was added and selected; ML entries saved;
+  backup/restore maintained the new destination and counts.
+- Both online and desktop UI include vertical Enter movement in quantity
+  table, type-specific From-office suggestions without auto-fill, and the
+  new handover Add destination control. UI-source syntax checks passed.
+- 21 offline core tests and 13 PDF parser tests passed on Linux.
+- Physical Windows scanner/printer and the ChatGPT Sites live URL are not
+  modified by this local source archive.
+
+TIRUR RMS MAIL MANAGER 2.0.3 — PDF IMPORT FIX
+Build date: 30 October 2026
+
+CHANGES
+Ported the verified online v2.0.3 PDF reader to the offline app. Tools and Bag
+entry both call this same reader. APT cells split at a page break are rejoined;
+ambiguous/missing data, serial gaps and mismatched printed totals still fail.
+No storage schema or duty data changes are introduced by this version.
+
+CURRENT RELEASE CHECKS — PASSED ON LINUX
+* 20 existing Python storage/upgrade/backup tests passed.
+* 13 PDF-reader regression tests passed (tests/pdf-excel.test.cjs).
+* tests/pdf_upload_smoke.py ran with all four supplied original PDFs:
+  LIST 1: 99 rows; LIST 2: 87 rows; LIST 3: 50 rows; LIST 4: 186 rows.
+* Actual Bag entry parseRows + importStatus functions: 422 new bags, no issues.
+* Actual local HTTP server and SQLite: all 422 numbered bags saved with correct
+  office, type and From office. Four earlier bags remained, for a total of 426.
+* Repeat upload added zero. A fresh server read and database reopen kept totals.
+* Add Only Quantities: all 422 imported bags grouped correctly, with five
+  earlier manual bags retained, total 427. No printable numbers were stored.
+  Re-upload through numbered mode still added zero.
+* Individual Excel files and the combined file were independently reopened
+  through their XLSX XML. All five columns and values matched the parsed rows.
+  Combined SrNo was sequential. Separate ZIP members matched the Excel files.
+* Application Python/JavaScript syntax, ZIP CRCs and file checksums checked.
+* Runtime, PDF/Excel libraries and fonts are bundled; no internet is required.
+* Supplied PDFs, generated Excel files and test duty data are not in the ZIP.
+
+VERIFICATION LIMITS
+Tests ran on Linux using the packaged application source, bundled JavaScript
+libraries, local HTTP API and SQLite. The same PDF reader was checked in the
+online app's Chromium preview. The Windows runtime, physical scanner and
+printer have NOT been executed in this environment. Test one set on Windows.
+
+UPGRADE
+Back up in the old app, then click Exit application. Extract All from the new
+ZIP and run Start_Mail_Manager.cmd. Version 2.0.3 must appear in the sidebar.
+Existing desktop v2 data opens automatically under the same Windows account.
+Run Create_Desktop_Shortcut.cmd from the new folder to update your shortcut.
+
+PREVIOUS 2.0.1 VALIDATION RECORD (historical)
+The details below describe the earlier release; current checks are above.
+
+TIRUR RMS MAIL MANAGER 2.0.1 — VALIDATION REPORT
+Build date: 28 October 2026
+
+THIS OFFLINE UPDATE
+Added quantity-only PDF/Excel import, remembered From-office suggestions and
+BLOOD counts beside destination offices on MMS coverings. Existing numbered
+imports, manual entry, handover MLs, PDF history and backups are retained.
+
+EXECUTED ENVIRONMENT AND LIMITS
+Python 3.12 and Node on Linux. PDF text checked with PyMuPDF and the covering
+rendered and visually checked. The shared new UI was tested in Chromium in
+the online v2.0.1 release; this offline port uses those same UI/PDF functions
+with its local HTTP/SQLite storage. The packaged Windows runtime has NOT
+been executed here. No physical Windows, barcode scanner or printer test is
+claimed. Input PDF support remains text-based Regular Mail Lists, without OCR.
+
+AUTOMATED STORAGE TESTS — 20 PASSED
+Run: python -m unittest discover -s tests -v
+
+13 baseline tests:
+* Manual quantities plus numbered bags; replace changes manual counts only.
+* Case-insensitive duplicate checks; conflicting batches roll back fully.
+* Manual split, correction and Undo retain correct totals.
+* Locks, stale-window revisions and blank new sets.
+* Bags covered by MLs are not multiplied by number of MLs.
+* v1 backup migration and From-office bag-type variants.
+* Invalid backup data or stored PDFs do not partially restore.
+* PDF fingerprints survive restore and detect changes.
+* Recovery, exact bag search, deletion and undelete.
+* Restoring the oldest recovery copy safely preserves its source.
+* Existing office-to-MMS mapping cannot change via setup update.
+* 2,000 numbered records survive database reopen and remain searchable.
+
+7 additional update tests:
+* Quantity-only grouping, repeat files, mixed import modes, duplicate conflicts,
+  manual split, delete and Undo.
+* ICH scope and invalid quantity-only input rejected.
+* From-office names retained across sets and database reopen; JSON restore
+  keeps names and quantity-only duplicate receipts.
+* SQLite backup restore keeps receipts and names typed without saving a bag.
+* Migration from old v2 schema takes a recovery snapshot first. Reading an old
+  backup leaves its bytes unchanged. Old Blood covering PDFs become older.
+* PDF layout version retained by JSON backup/restore.
+* 2,000 quantity-only bag rows group correctly; repeat upload adds zero.
+
+LOCAL HTTP INTEGRATION — PASSED
+Run: python tests/http_smoke.py
+Uses a temporary database and the actual packaged server.
+* Correct version and all required new static assets served locally.
+* Remembered names persist through the HTTP API.
+* Two Blood bags and one PL bag imported as quantities; no numbers saved.
+* Re-import in numbered mode adds zero, preserving the total of three.
+* JavaScript duplicate checks agree with the Python/SQLite saved receipts.
+* Actual PDF generation, save, current-version status and download.
+* Full ZIP backup and restore preserve PDF history and names; re-import still
+  adds zero. JSON backup also restores successfully.
+* Requests with a foreign Origin are rejected.
+* Exit application stops the server; no unexpected server error log generated.
+
+PDF OUTPUT — PASSED
+* Covering: Kodurmalabar SO (BLOOD - 2), with 1 ML with (2) Bags.
+* Downhill SO: 1 ML with (1) Bags, no Blood annotation.
+* Total Bags: 3. Separate office MLs show quantities 2 and 1.
+* Source bag numbers do not appear anywhere in quantity-only PDFs.
+* All-quantity office MLs omit the bag-number column.
+* Covering layout visually checked for text, alignment, totals and signatures.
+
+PACKAGE CHECKS
+Python and JavaScript syntax checked. ZIP CRCs and SHA256SUMS.json checked.
+Bundled CPython 3.12.10 Windows x64 includes pythonw.exe, _sqlite3.pyd and
+sqlite3.dll. PDF/Excel/ZIP libraries and fonts are local; no CDN is required.
+No live database, user bags, backups, test PDFs or browser profiles are included.
+Only source, bundled runtime, office/type setup and sample CSV files ship.
+
+WINDOWS FIRST CHECK
+In the old app: download Backup, then click Exit application. Extract ALL of
+the new ZIP and run Start_Mail_Manager.cmd using the same Windows account.
+Verify Version 2.0.1 and your existing sets. Re-import is not required for
+desktop v2 data. Update the desktop shortcut from the new folder if needed.
+Use a TEST set with Samples/Bag_Numbers_Sample.csv: Add Only Quantities should
+add 3 bags for 2 offices; re-upload should add zero. Check the PDF and print
+one page before using the app for a full duty. The old exported backup remains
+available if you need to return to your previous installation.
