@@ -1,0 +1,36 @@
+TIRUR RMS MAIL MANAGER v2.0.10
+OFFICE-WISE SHORT NOTES IN THE MAIL LIST COVERING
+
+NEW
+- Bag Entry > Office Totals: Add Covering Note / Edit Covering Note for each office.
+- Enter optional, single-line Malayalam or English notes (maximum 120 Unicode characters).
+- Save, edit and delete notes separately from the existing Office ML Notes.
+- The note is printed after the ML/bag count inside the SAME covering column:
+    1 ML with (14) Bags   Special despatch
+- Notes are not shown on individual office ML pages.
+- Blank covering notes leave the existing covering layout unchanged.
+- The PDF column expands vertically if a note wraps; multiple covering pages remain supported.
+- Counts and total bags do not change.
+
+DATA AND COMPATIBILITY
+- Short notes belong to the current Set and Office, not to all future Sets.
+- Each MMS's PDF history becomes out-of-date when a relevant covering note changes.
+- Previous PDF files stay in history. Regenerate the updated MMS PDF after edits.
+- JSON backup, SQLite backup and Undo include covering notes.
+- Previous v2.0.9 SQLite databases migrate automatically to add coveringNotes.
+- Locked Sets block edits to covering notes.
+- The previously available 500-character Office ML Notes are independent and preserved.
+- No security/PIN features were added.
+
+USE
+1. Extract the entire Windows ZIP into a fresh folder.
+2. Take a Backup in the old application, then Exit application before updating.
+3. Start from the new extracted folder's Start_Mail_Manager.cmd file.
+4. In Bag Entry > Office totals, locate the destination office.
+5. Click Add Covering Note, type the note, and Save Covering Note.
+6. Open Review & PDFs and Generate updated PDF for the relevant MMS.
+
+LIMITATIONS
+- This ZIP is an installable/distributable package, not a published live website.
+- Browser rendering of Malayalam notes requires suitable system fonts (Windows Nirmala UI is listed first).
+- Windows GUI and physical printer tests must still be performed on the target computer.

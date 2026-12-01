@@ -1,0 +1,41 @@
+TIRUR RMS MAIL MANAGER — RELEASE 2.0.20
+
+Included in both online and Windows offline apps:
+- Scan bag number validation: exactly 3 English letters + 10 digits.
+  Lowercase becomes uppercase; invalid numbers remain selected for correction,
+  display NOT SAVED, and never enter the save queue or change bag counts.
+  Example: ABC1234567890. Quantity-without-number entry remains available.
+- Records headers sort Office, Bag type, From office, Bag number and Quantity.
+  First click ascending, second descending. New columns start ascending.
+  Arrow and accessible sort state identify the order. Sorting covers all
+  filtered records before pagination, resets to page 1, and preserves selection.
+  Missing numbers stay last in either direction. No stored data is reordered.
+- Office totals headers sort office names, per-type counts and total count.
+- Settings > Appearance includes Current theme, Green & Gold, Dark Green,
+  and Postal Red. Selection applies immediately and is remembered. Offline
+  preference survives app restart and local server port changes. Theme colours
+  affect screens only. See RELEASE_2_0_19.txt for full theme behaviour.
+
+Existing mail-list format switch, Records toggle, CSV exports, PDFs, imports,
+manual quantities and backups remain available. Validation applies to new
+scan entries; it does not rewrite historical or imported bag identifiers.
+
+Verification:
+- 21 Node tests: scan rules, sorting/pagination/selection, existing model,
+  imports, CSV and PDF metadata checks.
+- 58 Python tests: offline scan queue, existing storage and workflow checks.
+- Local HTTP smoke: imports, duplicate prevention, PDF generation and saved
+  PDF download, ZIP/JSON backup restore, localhost origin protection.
+- Chromium preview: rejected invalid scan without count change, valid lowercase
+  scan saved uppercase; all four requested record headers toggle both orders.
+- Themes: keyboard selection, reload persistence, dialogs and tables checked;
+  offline preference validated over HTTP across restart.
+- JS syntax and Python compilation passed; online/offline theme assets match.
+
+Windows launcher, physical scanner/printer and actual phone not directly tested.
+
+Update: Backup in old app, Exit application (closing its browser window alone
+does not stop the service), Extract All into a new folder, run the new
+Start_Mail_Manager.cmd under the same Windows account. Check Version 2.0.20.
+Existing sets remain at %LOCALAPPDATA%\TirurMailManager2\mail-manager.sqlite.
+Do not import the backup again if existing sets already appear.

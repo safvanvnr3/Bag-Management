@@ -1,0 +1,34 @@
+MAIL MANAGER v2.5.0 — VERIFICATION REPORT (1 December 2026)
+Platform: Linux, Python 3.13 + Node 22, real Chromium (Playwright) driving the
+packaged server.py. Windows runtime/launcher not executed (no Windows PC).
+All results repeated from a fresh extraction of the final ZIP.
+
+Python unittest 101 pass (+7: data move + guard + second start, fresh install
+guard, real old file put back kept as recovery, allowed versions, signup +
+temporary ID approve, reject + re-apply, column mapping + PDF history).
+Node tests 55 pass (+3: MAIL_LIST.xlsx example rebuilt — rows, columns,
+TOTAL 2/2/0/0/4/1/1/0, box Due 4 / Unusual 6 / Total 10; unmapped type
+refused; details on own line + 120-number multipage).
+PDF + HTTP smoke pass.
+
+Browser (Chromium) v2.5.0 33/33:
+- Old versions: data made by the real v2.4.0, opened by v2.5.0 -> moved to
+  mail-manager-v3.sqlite with recovery copy; then the REAL v2.4.0, v2.2.0,
+  v2.1.0 and v2.3.1 apps on the same folder all stop with "This old version
+  is blocked..."; data untouched.
+- Allowed versions: a 2.5.1 copy lists 2.5.0/2.5.1 (own version locked),
+  unticks 2.5.0; 2.5.0 then shows "Update required ... 2.5.1" (English and
+  Malayalam) and refuses login.
+- Signup: temp ID/password shown once; own ID refused before approval
+  (names the temp ID); temp ID works in 3 Sets; no admin access; Pending
+  signups shows temp ID and 3 Sets; Approve moves the 3 Sets to EMP501; temp
+  ID stops; approved user logs in; rejected user and its temp ID refused.
+- New format: default mapping shown; unmapped SPD stops the PDF with message;
+  admin maps SPD -> T/C; PDF has the headings, ML WITH ( 4 ) Bags in TB,
+  PL ( CBL0123456789 ), L/E, SP; TOTAL 1 2 0 0 1 0 0 1; file *_New_Format.pdf;
+  history current; Existing format unchanged.
+Earlier suites: v2.4.0 15/15, v2.3.x 55/55, v2.3.1 14/14, Handover 44/44,
+MMS Sorter 27/27, upgrade from v2.2.0 data 11/11. Launcher: running v2.4.0
+replaced by v2.5.0 (recovery copies before-update and before-v2-5-0).
+Test-only changes: version labels; tests now read mail-manager-v3.sqlite;
+fixed test dates moved away from today (one Set per date).
