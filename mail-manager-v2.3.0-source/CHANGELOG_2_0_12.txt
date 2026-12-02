@@ -1,0 +1,18 @@
+TIRUR RMS MAIL MANAGER 2.0.12 — RELEASE AND TEST REPORT
+Date: 12 November 2026
+
+CHANGES
+- Offline backend, Online state metadata and current UI/help labels agree on 2.0.12.
+- Current Online README and affected historical instructions correctly explain
+  static hosting, same-origin IndexedDB retention and JSON backup. No launcher.
+- Offline README now gives current upgrade steps. Old README retained explicitly
+  as README_HISTORY.txt. Historical versions are not blindly relabelled.
+- Both persistence layers write PDF layout marker helvetica-12-v1 and require
+  it when reporting Current. Pre-marker PDFs remain accessible as Older version.
+  Old bytes, notes, bag counts, printed flags and history are preserved.
+- Database path, IndexedDB name/schema, backup version and business data unchanged.
+  No schema migration is necessary. No new runtime dependency or network service.
+- Removed duplicate discovery of inherited/imported Python base tests.
+- Added Python history/backup regression and three Online model regression tests.
+- Added a real-browser IndexedDB integration script for future target execution.
+

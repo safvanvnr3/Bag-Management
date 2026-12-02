@@ -1,0 +1,27 @@
+
+OFFICE-WISE MAIL LIST NOTES — NEW IN v2.0.9
+* Bag Entry > Office totals > Add Note, next to View records.
+* Type your own text (English or Malayalam); there are no templates/dropdowns.
+* Save Note, Edit Note, Delete Note. The note applies to this Set and office only.
+* Maximum 500 Unicode characters and 25 lines. Empty Save removes a note.
+* Printed below the bags table/office total and before the signatures.
+  If there is insufficient room, a Notes continuation page is generated.
+* Office notes do not change bag totals or the MMS covering and do not carry
+  over when starting a new Set.
+* Notes stay attached to the office if the MMS is changed in Settings.
+* Locked Set: reopen the Set before modifying its notes.
+* Changing/removing notes flags the affected MMS PDF as changed. Reprint that
+  MMS for an updated copy. Previous PDFs remain in PDF history.
+* Notes are stored with the Set in local SQLite/IndexedDB; JSON/ZIP backups
+  include them. Existing v2.0.8 data and old backups open with empty notes.
+* Malayalam output is rasterized using the operating system/browser font
+  engine to avoid StandardFonts encoding errors. Windows 10/11 normally has
+  the necessary script font; verify with a sample before live printing.
+* The security feature requested in an earlier conversation is NOT included.
+
+INSTALLATION (WINDOWS)
+1. In the old version, export a backup and select Exit application.
+2. Extract all files from the v2.0.9 ZIP into a new folder.
+3. Open that folder's Start_Mail_Manager.cmd (not an old desktop shortcut).
+4. Confirm Version 2.0.9 in the sidebar. Existing data opens for the same
+   Windows user automatically. Use a test Set for your first Malayalam print.

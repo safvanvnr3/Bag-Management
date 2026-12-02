@@ -1,0 +1,10 @@
+TIRUR RMS MAIL MANAGER 2.0.14
+
+- Bag Type followed by No. of Bags in individual and handover mail lists.
+- Printed bag numbers uppercase, without rewriting stored values.
+- Unnumbered Bag Numbers cells blank. Quantity-only office lists keep their compact layout.
+- Add Time switch in Review & PDFs and outgoing handover. Defaults OFF each app load.
+- When ON, PDF headers show generation date/time in IST. All-MMS batches share one timestamp.
+- Set Date is unchanged. Saved PDFs retain their original generation time.
+- Current PDF status compares the layout and Add Time choice.
+- No database schema change; old records, backups and PDF bytes are preserved.

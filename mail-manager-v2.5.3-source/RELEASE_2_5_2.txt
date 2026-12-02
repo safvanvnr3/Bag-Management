@@ -1,0 +1,6 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.5.2 (based on v2.5.1)
+- New format PDF: Due Mails = bags in TB, MAIL BAG, B/O BAG, A/C BAG excluding
+  the number of MLs (ML rows still show their count in TB and in the TB
+  column total). Used in the totals box and in "Total Bags in this ML".
+- Layout marker handover-columns-v3: earlier New format PDFs show as Older
+  version; generate again.

@@ -1,0 +1,40 @@
+COLOUR THEMES — RELEASE 2.0.19
+
+Settings > Appearance > Colour theme now offers:
+- Current theme (the original teal workspace; default for existing users)
+- Green & Gold (forest green, cream, gold; serif headings)
+- Dark Green (charcoal, emerald; dark input fields and menus)
+- Postal Red (red, cream; serif headings)
+
+Click a preview card or use the radio buttons with the keyboard. Colours
+apply immediately across navigation, forms, counters, tables, dialogs,
+menus and statuses. The selected card remains visibly checked.
+
+Online: the choice is remembered per browser, and synced to other open tabs
+on the same site. If browser storage is unavailable, the theme still works
+for the current visit and explains that it could not be remembered.
+Offline: the choice is saved in the existing local settings store, so it
+survives relaunch even when the local server port changes. It is applied
+before the initial page is painted. A failed save restores the last theme.
+
+The default theme and all existing workflows remain available. No bag,
+set, count, PDF layout, print history, or storage schema was changed.
+Theme colours are screen-only. All assets are bundled for offline use.
+
+Validation:
+- JS syntax and Python compilation passed.
+- 57 existing Python tests and offline HTTP import/backup/PDF smoke passed.
+- 17 online Node model/import/CSV/PDF metadata tests passed.
+- Offline HTTP checks: four choices, invalid value rejected, new assets
+  served, theme present in initial HTML, restart persistence, unchanged
+  bag/set data and revisions.
+- Chromium UI: four options, keyboard selection, reload persistence,
+  dark forms/tables and quantity dialog; original theme can be restored.
+- Online/offline theme files match. PDF rendering files are unchanged.
+
+Windows launcher, physical printer/scanner and an actual phone were not
+available for direct testing. The selector adapts to narrow screen widths.
+
+Update: back up, Exit application, extract the new ZIP to a new folder,
+then run Start_Mail_Manager.cmd under the same Windows account. Existing
+sets remain at %LOCALAPPDATA%\TirurMailManager2\mail-manager.sqlite.

@@ -1,0 +1,64 @@
+TIRUR RMS MAIL MANAGER v2.0.15 - UI RELEASE
+Date: 13 November 2026
+
+DESIGN
+Both Online and Offline use the approved teal/white reference layout:
+- Five primary navigation items: Bag Entry, Abstract, Mail Lists, Saved Sets, Settings.
+- Scan Bags / Upload List / Quantity Table controls.
+- Destination Office, Bag Type and From Office in the entry row.
+- Large count for the selected destination and bag type; real data, no mock numbers.
+- Save feedback, sound toggle, focus control, pending and failed indicators.
+- Compact office totals with separate columns for the bag types present.
+- Review & PDFs table with ready/current/changed states and PDF history.
+- Backup reminder and expandable storage status.
+- Narrow-screen layout adapts to mobile width; wide tables can scroll.
+
+FEATURE ACCESS
+Manual quantities: Entry mode below scanner controls.
+Records/corrections: Records beside the office search.
+ML notes/covering notes: three-dot menu on each office row.
+Handover MLs: Mail Lists > Handover MLs, or top-right More actions.
+Import tools, Set details, Undo and New set: top-right More actions.
+All existing import, restore, recovery, masters, abstract and saved-set logic retained.
+
+DATA AND COMPATIBILITY
+No database reset or new migration in this UI release.
+Online database name and IndexedDB schema remain unchanged from v2.0.14.
+Offline SQLite path remains %LOCALAPPDATA%\TirurMailManager2\mail-manager.sqlite.
+PDF renderer/layout version is unchanged from v2.0.14; saved PDFs are retained.
+Old JSON backups and the offline ZIP backup workflow remain supported.
+No new executable installer: Offline still starts with Start_Mail_Manager.cmd.
+The existing bundled Python runtime is included as before.
+
+CHECKS ACTUALLY PERFORMED
+- Offline Python regression suite: 50 tests PASS on Linux.
+- Online Node regression suite: 9 tests PASS.
+- JavaScript syntax checks: both app.js files PASS.
+- Actual Online and Offline renderers: 5 PDFs each, 10 total.
+  PDF text checked for uppercase numbers, blank unnumbered rows,
+  No. of Bags heading, and generation time only with Add Time enabled.
+- Real browser QA on an isolated preview database: add numbered bag,
+  add manual quantity, selected count and office total updates, persistence
+  after reload, focus recovery, Upload List and Quantity Table dialogs,
+  record corrections access, and Handover MLs navigation.
+- Browser PDF generation with Add Time enabled, download and history/current
+  status observed. Turning Add Time off changes its status to stale.
+- Downloaded 3-page PDF text inspected; office mail-list page rendered and
+  visually inspected for column order, numbers, blank quantity row and time.
+- Desktop UI and 390px-wide iframe layout visually inspected.
+- Release ZIP integrity and per-file SHA256 manifests checked during packaging.
+
+VERIFICATION LIMITS
+Windows Start_Mail_Manager.cmd / bundled runtime were not executed on Windows.
+No physical barcode scanner, speaker/audio output, printer or iPhone Safari test.
+The older Playwright browser.integration.cjs script was not run in this session;
+actual UI checks used the supported browser environment instead.
+No real operational user records were imported into the preview or deployment.
+Deployment status is reported separately after the hosting service finishes.
+
+UPDATE
+Export a backup first. Close the old offline app, extract the whole new ZIP
+into a new folder, then run Start_Mail_Manager.cmd with the same Windows account.
+Existing data should open from the unchanged data location; do not restore a
+backup again unless recovery is needed, because restore adds copies of Sets.
+For Online, keep the same live URL and browser profile, then reload the page.

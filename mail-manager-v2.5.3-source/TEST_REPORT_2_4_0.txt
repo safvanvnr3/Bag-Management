@@ -1,0 +1,21 @@
+MAIL MANAGER v2.4.0 — VERIFICATION REPORT (29 November 2026)
+Platform: Linux, Python 3.13 + Node 22, real Chromium (Playwright) driving the
+packaged server.py. Windows runtime/launcher not executed (no Windows PC).
+All results repeated from a fresh extraction of the final ZIP.
+
+Python unittest 94 pass (+2: reorder bags/MLs incl. old templates, carry to
+new Set, fingerprint; validation and admin-only).
+Node tests 52 pass (+6: abstract with 2 / 8 / 16 / 30 bag types keeps the
+first column and never wraps the long office name; Part 1..N each with Total
+and TOTAL; equal first-column width for 2 and 30 types; handover PDF follows
+default order for loose bags and MLs).
+PDF smoke + HTTP smoke pass.
+
+Browser (Chromium): v2.4.0 15/15 — ▼ and drag-and-drop reorder default bag
+rows, ▲ reorders default MLs, unsaved count kept, PDF lists default bags in
+the new order followed by a manual entry and MLs in the new order, new Set
+keeps the order, user sees no order tools and server refuses a user reorder,
+receipt abstract with 30 bag types -> 3 landscape parts, long From office on
+one line in each part, all types and totals present.
+Earlier suites: v2.3.x 55/55, v2.3.1 14/14, Handover 44/44, MMS Sorter 27/27,
+upgrade from v2.2.0 data 11/11. Launcher: running v2.3.1 replaced by v2.4.0.

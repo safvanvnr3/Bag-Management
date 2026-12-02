@@ -1,0 +1,40 @@
+MAIL LIST FORMAT TOGGLE — RELEASE 2.0.18
+
+Mail Lists now has an Existing format / New format switch. It remembers the
+choice in the current browser. Generate (or Generate updated PDF), then open
+the saved PDF to print. Download all PDFs uses the selected format too.
+
+New format applies to MMS office lists. Covering and handover formats remain
+as before. It prints Tirur RMS L2U, despatch destination/time (generation time
+in IST), date of set, and set number. Columns: SrNo, Bag Number, Bag Type,
+Closed By. Each bag has its own row, including manual quantities. Missing
+numbers display NUMBER NOT ENTERED, and these bags remain in the total.
+The final section has counts by bag type, Total bags, Bag Despatched By,
+Supervisor, Bag Received By. Office notes are preserved.
+
+Up to 18 standard rows per page; long values can reduce that number. Headers
+repeat on continuation pages. The new format always includes despatch time;
+Add Time controls covering, handover, and existing-format lists.
+The per-bag new format allows up to 10,000 bags in one MMS PDF. Above that,
+use Existing format. Nothing is truncated and underlying data is unchanged.
+
+Formats have separate current-PDF checks and filenames. Switching formats
+keeps all saved PDFs. History shows each format. Bag edits correctly stale
+both formats; backups retain format metadata. No database schema change.
+Fixed the format switch remaining disabled after PDF generation.
+Settings Export CSV also correctly calls the complete-record exporter.
+
+Validation completed on Linux / Chromium:
+- 57 Python unit tests, including new format/time/backup/freshness tests.
+- Offline HTTP smoke: save/open PDF, state, import, backups and origin checks.
+- 17 online Node tests for model, imports, layout freshness and CSV export.
+- Both renderers: 12 bag types, numbered/manual rows, 37 bags over 18/18/1
+  rows, long text, large-count rejection, unchanged input state.
+- Text parity between online/offline PDFs; exact counts, IST date rollover,
+  text bounds, and visual PDF inspection.
+- Browser: generate both formats, switch back and forth, history status,
+  and enabled toggle after generation.
+
+Windows launcher, physical printer and barcode scanner were not tested here.
+Runtime dependencies remain bundled. Data location and Windows account must
+stay the same for automatic access to existing sets.

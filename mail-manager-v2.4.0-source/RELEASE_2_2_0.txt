@@ -1,0 +1,62 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.2.0
+Based on the supplied v2.1.0 package. Release date: 28 November 2026.
+
+1. MAIL LIST HANDOVER (new sidebar item "Handover")
+- Groups: Section, RTN, Office. Every destination is a named button; each
+  group has "+ Add". Existing destinations appear immediately (2A / 2B under
+  Section, ICH under Office; names containing RTN go to RTN). Edit Destination
+  can move a destination to another group, rename or delete it as before.
+- Destination page (Mail List Creation): Back to Handover, Set Date, Add Time,
+  Save, Generate PDF; live counters No. of MLs, Bags in MLs, Loose bags,
+  Total bags (e.g. 2 MLs with 5 bags + 1 loose bag = 6).
+- Default ML Entries: From | To | No. of MLs | No. of Bags in ML | Notes.
+  Default Bag Entries: From | To | Bag Type | Bag Number | No. of Bags | Notes.
+  Only From/To(/Bag Type) carry to new sets; values start blank.
+  Old "Regular ML templates" appear automatically as Default ML Entries.
+- Bag Number: one per line, uppercased, new numbers must be 3 letters + 10
+  digits; duplicates in the row, page, set or another destination are refused.
+  No. of Bags = row total (blank = number count); remainder = bags without numbers.
+- Save is replace-based on the server (atomic, undoable): pressing Save again
+  or editing a count can never double values. Unsaved rows are highlighted;
+  Generate PDF saves the current screen values first. Scans that arrive for
+  the same entry while a row is being edited are merged, not lost.
+- Other (non-default) MLs: + Add ML / Edit / Note / Remove. Other loose bags:
+  Scan Bags, Upload List, Quantity Table, Office totals / Records as before.
+
+2. HANDOVER PDF (layout marker handover-v4)
+- Same structure as before: Department of Posts heading, despatch office,
+  destination, Set Date / Set Name, Loose Bags first, then Mail Lists Handed
+  Over, subtotals, grand total, Handed Over By / Received By on every page.
+- All text Helvetica-Bold, pure black, drawn with a thin outline for heavier
+  print. Loose Bags columns exactly: Closed By | To Office | No. of Bags |
+  Bag Numbers | Bag Type. Empty Bag Numbers cell when a bag has no number.
+- Notes print as a full-width "Note :" line under their row.
+- Long office names wrap inside cells; long number lists continue on the
+  next page with "(continued)" headings and "(cont.)" rows; page X of Y.
+- Old handover PDFs stay in history, shown as Older version. MMS lists,
+  covering lists and their formats are unchanged.
+
+3. MMS BAG SORTER — Copy / import fix
+Root cause of "both sample XLSX went to review" (reproduced in Chromium with
+v2.1.0): any one of these paused all exports (Copy disabled for every MMS):
+ a) headings such as "Bag No.", "Closed By Office", "Closed To Office Name"
+    were not recognised -> whole file failed;
+ b) workbooks without cell/row references (r="A1") -> "Invalid Excel row
+    number" -> whole file failed;
+ c) a bag repeated in two files with a different (or blank) Mail List ID or
+    Bag Type was treated as a conflict;
+ d) zero-width / non-breaking characters in bag numbers and "Total" footer
+    rows were flagged as invalid rows.
+Fixes: wider heading names, optional cell references, invisible characters
+removed, numeric Mail List IDs normalised (296761892.0 -> 296761892),
+footer rows without offices ignored. A repeated bag with the same Closed By
+and Closed To counts once; Mail List ID / Bag Type differences are listed in
+Review for information and every occurrence stays in Scan & find.
+Still reviewed (exports paused): different Closed By / Closed To for the same
+bag, invalid bag numbers, missing offices, failed files.
+
+Compatibility: no schema change. New data lives in the existing per-set
+"extras" (defaultMLs, defaultBags, destinationGroups, bagNotes). Saved sets,
+office master, bag records, PDF history, backups/restore (ZIP and JSON),
+themes, launcher and runtime are unchanged. Use v2.2.0 or later to edit
+sets that contain the new default entries. No new EXE; no network use.

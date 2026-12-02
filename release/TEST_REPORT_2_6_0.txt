@@ -1,0 +1,24 @@
+MAIL MANAGER v2.6.0 — VERIFICATION REPORT (2 December 2026)
+Platform: Linux + real Chromium (Playwright). Windows runtime was NOT executed.
+All runs below are from a fresh extraction of the release ZIP (SHA256SUMS: 0 mismatches).
+- Python unittest: 109 pass (new: DR/ER validation, English-only text, ownership,
+  admin-only defaults, new Set gets defaults dated for that Set with tables keeping
+  header row + first column, office remembered, suggestions + hide, PDF history
+  current/older, stale fingerprint refused, undo, backup).
+- Node tests: 63 pass (new dr_pdf: supplied sample DR rebuilt — title, office/date,
+  SL.No | REPORT | ORDERS BY SRM, bold headings, A4; long report continues on the
+  next page with no table row split; ER line above heading; signature + office seal
+  after every ER; ER that does not fit starts on a new page; very long ER continues).
+  PDF format / options smokes pass.
+- Browser v2.6.0 suite 27/27: real keyboard typing, Ctrl+B on a real selection,
+  table typed with Tab, + Row / + Column / delete column, real clipboard Ctrl+V
+  (curly quotes / non-breaking space saved as plain text), alignment, SRM text,
+  Save -> reload shows the same, DR PDF downloaded and read with pdftotext,
+  Create ER -> ER tab -> edit -> Save (DR unchanged) -> Print ER PDF checked,
+  Save as Default -> new Set (heading 03/04/2031, table header + first column only),
+  paragraph suggestion clicked and edited, heading suggestions use the Set Date,
+  no browser errors.
+- Regression browser suites: v2.5.0 (old-version block, allowed versions, signup,
+  New format) 31/31, v2.5.1 (APT, real copy/paste) 13/13, v2.4.0 15/15.
+- Compatibility: data with a DR saved by 2.6.0 opened and edited by 2.5.3; DR kept;
+  2.6.0 reads it back.

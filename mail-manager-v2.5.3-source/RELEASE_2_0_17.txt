@@ -1,0 +1,46 @@
+TIRUR RMS MAIL MANAGER v2.0.17 - OFFLINE UPDATE
+14 November 2026
+
+CHANGES PORTED FROM THE LIVE SITE
+1. Records now toggles both ways. The open-records view shows the same
+   button as <- Office totals. Clicking it returns to the office summary.
+   Pagination and row selection reset on each toggle.
+2. Export CSV follows the active view. Office totals produces Office_Totals
+   CSV; Records produces Bag_Records CSV with Scope, MMS, Office, Bag Type,
+   From Office, Bag Number and Quantity columns.
+3. Records export includes every matching row across all pages, including
+   more than 100 records. Search, MMS route and bag type filters apply.
+   Checkbox selection does not restrict export. Manual counts stay in the
+   Quantity column with a blank Bag Number.
+4. Existing v2.0.16 features remain included: receipt/despatch abstracts,
+   regular ML templates and ML notes, PDF generation, backups and restore.
+
+UPDATE ON WINDOWS
+1. Open the old app and download a full Backup.
+2. Choose Exit application in the old app; closing its window alone may
+   leave the background service running.
+3. Extract the entire new ZIP to a new folder.
+4. Run Start_Mail_Manager.cmd using the same Windows account as before.
+5. Confirm Offline v2.0.17. Existing sets open automatically from:
+   %LOCALAPPDATA%\TirurMailManager2\mail-manager.sqlite
+   Do not restore/import the backup again if your existing sets are present.
+6. Run Create_Desktop_Shortcut.cmd in the new folder to update the shortcut.
+
+VALIDATION PERFORMED FOR THIS UPDATE
+- 6 JavaScript regression tests passed: Records toggle, 112-record export,
+  totals/records switching, combined filters, CSV escaping/Unicode/formula
+  protection, manual quantities and no-match header-only output.
+- app.js JavaScript syntax check passed.
+- All 55 existing Python regression tests passed on Linux.
+- Local HTTP smoke test passed on an isolated temporary database: startup,
+  v2.0.17 version, static assets, import, duplicate prevention, From memory,
+  PDF generation/save/download, full ZIP and JSON restore, and origin checks.
+- ZIP integrity and SHA256 file manifest verified after packaging.
+- Bundled Windows runtime bytes, launcher and database storage code are
+  unchanged (core.py changes only the application version string).
+
+LIMITS
+Windows CMD/embedded runtime, physical scanner/printer, and a full browser
+UI test of this offline package were not run in this Linux environment.
+No real duty data was used. Historical reports describe their own releases;
+this file records the checks actually repeated for v2.0.17.

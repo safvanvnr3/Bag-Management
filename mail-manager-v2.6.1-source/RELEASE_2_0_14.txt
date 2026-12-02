@@ -1,0 +1,38 @@
+Tirur RMS Mail Manager 2.0.14 — 12 November 2026
+
+Implemented in Online and Offline:
+- Quantity Replace retains imported rows, duplicate receipts and batch links. A replacement below imported quantity is rejected; correct/delete the import batch explicitly.
+- Removed the inconsistent 2,000-set restore limit. JSON preflight reports sets, bags and saved PDFs. Strict Online base64 and batch-ID validation.
+- Persistent scan queue in IndexedDB / SQLite, original-set retry, explicit discard, atomic save acknowledgment and idempotent retries (including manual quantities).
+- Backup reminders after 24 hours, storage usage and disk-free/browser quota status. Download requested time is not proof of an externally saved backup.
+- Targeted SQLite row writes; normalized Online bagrecords with transactional IndexedDB v1-to-v2 migration; compact add-operation Undo.
+- Large scan count, saved/error feedback, optional sound, focus button/Alt+B, source quantity total comparison.
+- Large PDF count cell fits; layout marker mail-list-v3 marks old PDFs stale while preserving history.
+
+Upgrade:
+1. Export JSON and, for Offline, full ZIP backup in the old app. Keep separately.
+2. Close old app/tabs. Extract Offline ZIP to a NEW folder and run Start_Mail_Manager.cmd as the same Windows user. Database location and bundled runtime are unchanged.
+3. Online: deploy all files together on the SAME origin to retain browser data. Close other tabs before the first migration. No cloud sync was added.
+4. Check totals and a regenerated PDF before operational use. Existing history is retained.
+5. Do not point old Online code at the upgraded IndexedDB. To roll back, use the pre-upgrade backup in an isolated old installation/profile. Old Offline code cannot interpret the new compact Undo events reliably; retain the pre-upgrade backup for rollback.
+
+Queue scope: pending entries are retained in the current database, not portable JSON backups. Retry only in the original set. A queue-storage failure is visibly reported and its item remains in memory until retry; storage failure cannot guarantee crash recovery. Completed acknowledgments are retained to prevent retries resurrecting an undone scan. Review pending entries before backup/moving devices.
+
+Tests actually run:
+- Python unittest discover: 50 passed, including 7 new reliability tests.
+- Online Node suites: 9 passed (5 existing, 4 new).
+- PDF import Node suite: 13 passed.
+- Local HTTP smoke: passed (API, duplicates, PDF save/download, JSON/ZIP restore, origin checks).
+- Actual Chromium isolated database: v1 migration, quantity replacement/dedup, batch deletion, queue persistence/acknowledgment, replay safety, delta Undo, JSON restore, corrupt PDF rejection, duplicate batch IDs, 2001-set restore passed.
+- UI restart/retry: recovered entry displayed, retried once, count 2 -> 3, zero pending, scanner focus restored.
+- Additional browser checks: concurrency, atomic rejection, lock, full snapshot Undo, PDF history metadata passed. The additional PDF restore test selected the wrong restored set; its test script was corrected but the browser session was subsequently unavailable. Do not interpret this last check as passed. Existing HTTP PDF restore and Node/Python tests passed.
+- Generated five PDF-option fixtures for each application plus four edge/stress PDFs. Inspected large-quantity PDF rendered page: 1000000 fits the count cell. Not every stress PDF page was visually inspected.
+
+Offline backend median add time, same Linux host/workload:
+Existing bags   v2.0.13 audit   v2.0.14
+2,000           0.056 s        0.036 s
+10,000          0.296 s        0.218 s
+49,000          1.622 s        1.146 s
+Full validation/state hydration still scales with set size. These are backend timings, not physical scanner timings.
+
+Limits: Windows launcher, physical scanner/printer, power-cut, Safari/iPhone, real disk-full and audible sound were not tested. JSON request/file limits remain 256 MB; removing the set-count cap does not mean unlimited memory. Backup verification checks schema/counts/base64/header, not arbitrary PDF semantic validity. No live website deployment performed for this release. Browser migration was tested with synthetic data only.

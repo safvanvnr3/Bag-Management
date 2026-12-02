@@ -1,0 +1,7 @@
+Version 2.0.8: add/edit/delete handover destinations in a single manager.
+Destination deletion with records requires an explicit move to another key.
+Old print history is retained and marked outdated. Undo and locks supported.
+Changes are limited to the current Set.
+7 new backend tests plus existing tests passed on Linux.
+UI Javascript parsed; online model operation tests passed.
+Actual Windows UI/printer and live website deployment not verified.

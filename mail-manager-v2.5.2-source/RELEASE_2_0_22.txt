@@ -1,0 +1,38 @@
+TIRUR RMS MAIL MANAGER — 2.0.22
+
+APPROVED AESTHETIC THEMES
+Settings > Appearance > Colour theme:
+- Green & Gold: forest sidebar, warm cream, restrained gold accents.
+- Dark Green: charcoal surfaces, emerald controls, readable contrast.
+- Postal Red: burgundy sidebar, warm cream and muted copper accents.
+- Current theme: original teal layout remains available.
+
+Refined sidebar and headings, unified summary strip, scan form, selected bag
+counter, tables, filters, menus and dialogs. Responsive mobile layout.
+Set details and New set are directly available on wider screens; More actions
+remains available at all sizes. Keyboard focus and reduced-motion support.
+No external fonts or CSS services: all theme assets work offline.
+The choice is remembered on the offline computer or in the online browser.
+Screen styling does not change bag records, stored PDFs or PDF layouts.
+
+VERSION DISPLAY FIX
+The offline HTML label is populated from the running server VERSION and both
+apps refresh the label from the state API. The stale v2.0.17 text is removed.
+The previous safe launcher update handover remains in place, including pending
+scan checks and a validated recovery copy before opening the newer app.
+
+UPDATE
+Back up current work. Extract the whole ZIP into a new folder. Run
+Start_Mail_Manager.cmd from Mail_Manager_Desktop_v2_0_22. If prompted,
+finish outstanding work and choose Yes to switch. Verify Offline v2.0.22.
+Run Create_Desktop_Shortcut.cmd from the new folder to update the shortcut.
+Existing sets and PDFs open automatically under the same Windows user.
+
+VALIDATION
+21 browser logic tests and 65 Python tests passed. Temporary local HTTP server
+checked runtime version label, theme HTML, assets, import, PDF generation,
+save/download, ZIP/JSON backup restore and origin protection. Browser checks
+covered all four themes, persistence after reload, ascending/descending sort,
+Records toggle, manual entry, dialogs, Mail Lists switches and 390px layout.
+Windows native prompts, a physical scanner and printer were not exercised on
+the Linux test host; no new installer or executable was introduced.

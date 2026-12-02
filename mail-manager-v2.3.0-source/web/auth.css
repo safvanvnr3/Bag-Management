@@ -1,0 +1,27 @@
+/* v2.3.0 login, admin, read only, master warning */
+body.auth-required > aside, body.auth-required > main{display:none}
+#authScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--theme-sidebar,#0f4d40);z-index:50;padding:16px}
+#authScreen[hidden]{display:none}
+.auth-card{background:var(--theme-surface,#fff);color:var(--theme-text,#1d2a26);width:min(420px,100%);padding:30px 30px 22px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.auth-card h1{margin:4px 0 0;font-size:24px}
+.auth-card label{display:flex;flex-direction:column;gap:5px;font-weight:600}
+.auth-card input{padding:10px;font-size:15px}
+.auth-card .primary{padding:11px;font-size:15px}
+.auth-brand{font-weight:800;letter-spacing:.5px;font-size:20px;color:var(--theme-primary,#0f5f4c)}
+.auth-brand small{display:block;font-size:11px;letter-spacing:2px;opacity:.7}
+.auth-version{text-align:center;margin:0}
+.user-box{display:flex;flex-direction:column;gap:4px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.15);font-size:12px}
+.user-box .user-id{font-weight:700;font-size:14px}
+.user-box .user-name{opacity:.8}
+.user-box button{align-self:flex-start;margin-top:4px}
+body:not(.is-admin) .admin-only{display:none!important}
+.admin-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.admin-tabs button.active{background:var(--theme-primary,#0f5f4c);color:var(--theme-on-primary,#fff)}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+tr.muted td{opacity:.55}
+tr.audit-master td{background:var(--theme-danger-bg,#fdecea)}
+.severe-warning{border:2px solid #b3261e;background:#fdecea;color:#7a1610;padding:14px 16px;border-radius:8px;line-height:1.6;margin-bottom:12px}
+.lockedbanner.readonly-banner{border-color:#b26a00;background:#fff4e0;color:#5c3700}
+label.check{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:700}
+.abstract-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.abstract-tabs button.active{background:var(--theme-primary,#0f5f4c);color:var(--theme-on-primary,#fff)}

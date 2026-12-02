@@ -1,0 +1,17 @@
+MAIL MANAGER v2.5.1 — VERIFICATION REPORT (2 December 2026)
+Platform: Linux, Python 3.13 + Node 22, real Chromium (Playwright) driving the
+packaged server.py. Windows runtime/launcher not executed (no Windows PC).
+All results from a fresh extraction of the ZIP.
+
+Python unittest 102 pass (+1 APT setting). Node tests 58 pass (+3: total line
+"Total Bags in this ML : 17" = Due 4 + Unusual 6 + Bags in MLs 7 for the
+MAIL_LIST.xlsx example, below the table; own-line details right-aligned to
+the table edge, inline details unchanged; APT OFF admin choice per office).
+Browser: v2.5.1 13/13 — with the shipped office master, Admin > APT offices
+sets Tirurangadi -> KUTTIPPURAM and Abdurahiman Nagar -> PONNANI; real Copy ->
+Ctrl+V: ON gives VENGARA (3 APT bags + Tanalur) and VELIMUKKU (Abdurahiman);
+OFF gives KUTTIPPURAM (Tirurangadi), PONNANI (Abdurahiman), VENGARA keeps
+TanurMBR + Parpanangadi; Count PDF follows OFF.
+Earlier suites: v2.5.0 33/33 (old v2.1.0-v2.4.0 still blocked), v2.4.0 15/15,
+v2.3.x 55/55, v2.3.1 14/14, Handover 44/44, MMS Sorter 27/27, upgrade from
+v2.2.0 data 11/11. Launcher: running v2.5.0 replaced by v2.5.1.

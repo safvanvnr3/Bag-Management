@@ -1,0 +1,1 @@
+Version 2.0.5: Settings & Backup > Arrival batches now offers Delete batch. Removes only bag records linked to the selected import batch. Manual entries and other batches remain. Requires DELETE confirmation; locked sets cannot be changed. Undo and recovery snapshot supported. Regenerate PDFs after deletion. Back up your data before upgrading.

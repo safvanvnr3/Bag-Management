@@ -1,0 +1,43 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.5.0 (based on v2.4.0)
+Implements CHANGE_PLAN_v2_5_0 with Option A for old versions.
+
+1. Old versions blocked (Option A)
+   - First start of 2.5.0: validated recovery copy "before-v2-5-0", then the
+     database is copied to mail-manager-v3.sqlite and the old file name gets a
+     small guard database. Versions up to 2.4.0 (all open the old name) stop
+     at startup with: "MAIL MANAGER: This old version is blocked. Please open
+     the latest version from the new folder (Start_Mail_Manager.cmd). Ask your
+     admin." Checked with the real v2.1.0, v2.2.0, v2.3.1 and v2.4.0 code.
+   - If a real database is ever put back at the old name, it is kept as a
+     recovery copy ("old-file-kept") before the guard returns. Nothing is
+     deleted. Backups (ZIP/JSON), restore and recovery work as before.
+   - Admin > Allowed versions (2.5.0 and later): versions opened on this
+     computer with "Allowed" ticks; the version in use cannot be unticked.
+     A blocked version shows an "Update required" page (English/Malayalam)
+     naming the newest allowed version; its API refuses login. Logged.
+   - Limit: an old ZIP on another PC or Windows account starts with empty
+     data there; it never reaches this computer's data.
+2. Signup with a temporary ID
+   - "New user? Sign up" (Employee ID, name, password). A Temporary ID
+     (TMPnnnn) and 8-character password are shown once. The temporary ID is a
+     normal User until the decision (no Set limit). Logging in with the own ID
+     before approval says to use the temporary ID.
+   - Admin > Pending signups (this PC only): Approve (as User or Admin) or
+     Reject. The temporary ID stops at once. Approve: Sets made with it move
+     to the Employee ID. Reject: they move to the admin. A rejected ID may sign
+     up again. At most 20 signups wait at a time. All steps logged.
+3. Section/RTN ML New format PDF (MAIL_LIST.xlsx)
+   - Existing format / New format switch beside Generate PDF (remembered).
+   - New format: Department of Posts / Tirur RMS L2U / Mail List, To, Set
+     Date, Set Name, totals box (Due / Unusual / Total), "DETAILS OF DUE
+     MAILS AND UNUSUAL MAILS", OFFICE OF DESPATCH | OFFICE OF DESTINATION |
+     DUE MAILS: TB, MAIL BAG, B/O BAG, A/C BAG | UNUSUAL MAILS: PRCL BAG,
+     PKT BAG, SPL BAG, T/C. One row per From -> To -> bag type (numbered and
+     unnumbered together); details "PL ( numbers )" beside the count, or on a
+     full-width line under it when they do not fit on one line; notes as
+     "Note: ...". MLs: TB with "ML WITH ( n ) Bags". TOTAL row; DO / RO
+     Signature and Date Stamp DO / RO on every page. Default-entry order kept.
+   - Admin > New format columns: column per bag type code (default PL->PRCL,
+     L and L/E->MAIL BAG, PKT->PKT, SPL->SPL, AC TB->TB). An unmapped bag type
+     stops the New format PDF with its code. Changing the mapping marks saved
+     New format PDFs as changed. History keeps both formats.

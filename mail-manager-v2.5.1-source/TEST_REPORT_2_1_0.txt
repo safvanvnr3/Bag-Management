@@ -1,0 +1,66 @@
+MAIL MANAGER v2.1.0 — VERIFICATION REPORT
+Date: 26 November 2026
+Baseline: user-supplied offline v2.0.22 ZIP
+Validation environment: Linux Python/Node; bundled app parsing/PDF libraries.
+
+AUTOMATED TESTS: 115 PASS, 0 FAIL
+- 75 Python unit/integration tests: existing storage, reliable scan queue,
+  launcher handover, backup/restore and 10 new sorter storage tests.
+- 40 Node tests: existing Records export/sorting and PDF parsing; new sorter
+  grouping, duplicates, missing fields, aliases, copy/CSV, PDF output and
+  original Mail List ID/page metadata.
+Commands: python -m unittest discover -s tests
+          node --test tests/*.test.cjs
+The test tools are for development; users need only Start_Mail_Manager.cmd.
+
+SUPPLIED FILE VALIDATION
+BagReceive_Tirur RMS  L2U (40)(1).xlsx: 267 source rows.
+EMMS 1(2).pdf: 50 source rows; all 50 preserve Mail List ID 296761892.
+Combined: 317 accepted unique bags; 0 duplicates; 0 unmatched offices;
+0 unresolved rows. One Excel row has no source Mail List ID and stays blank.
+Parsed data agrees with independent source extraction. Actual bundled
+JSZip/Excel reader and PDF.js/parser used, with an XML DOM adapter in Node.
+
+MMS TOTALS
+MANIMOOLY       80
+VALANCHERY      33
+VENGARA        56
+VELIMUKKU      27
+PONNANI        16
+KUTTIPPURAM    28
+PEINTHALMANNA  77
+TOTAL         317
+Copy/CSV ordering and line counts agree with the same grouped records.
+
+PDF VALIDATION
+The supplied combined data produced a 4-page MMS Count PDF and an 11-page
+Mail List PDF. All 317 bag numbers occur exactly once in the Mail List.
+Office/group/grand totals reconcile. All extracted text blocks are in page
+bounds. Every page was rendered and visually checked as a contact sheet.
+Long office names, repeated headings, unmatched totals and validation blocks
+are covered by PDF tests. Sample layouts in Samples use fictional bag data.
+
+REAL BASELINE UPGRADE / HTTP CHECK
+Started the untouched supplied v2.0.22 server on a disposable database;
+added a bag, theme and saved PDF, then switched to v2.1.0.
+- Normal set, bags, rev, master and theme retained.
+- Saved PDF bytes retained.
+- Validated pre-update recovery copy created with original old schema.
+- New page/worker assets served and version displayed as v2.1.0.
+- Actual 317-row sorter batch saved, retrieved, and preserved after restart.
+- Backup ZIP and JSON restored the full sorter rows as additional sets.
+- Normal operational bag state unchanged after sorter import/save.
+- No server error log created.
+Existing HTTP smoke also passed quantity-only imports, duplicate prevention,
+From-office memory, normal PDF save/download, restores and origin checks.
+
+LIMITS OF THIS VERIFICATION
+No native Windows launcher, live browser DOM/clipboard, physical scanner,
+or printer session was completed in this environment. Browser preview was
+unavailable; there is no claim of end-to-end UI or Windows-device validation.
+On the user's PC: launch v2.1.0, import the sample files, compare the total,
+copy one MMS into Notepad, scan a known bag, download/open both PDFs,
+restart and reopen the saved batch, then retain the usual backup.
+
+Supported input and duplicate rules: MMS_SORTER_GUIDE.txt.
+No source Excel/PDF operational bag data is embedded in this release ZIP.

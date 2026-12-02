@@ -1,0 +1,6 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.5.3 (based on v2.5.2)
+- New format PDF totals box: DUE MAILS = sum of TB, MAIL BAG, B/O BAG, A/C BAG
+  including the ML count; TOTAL = Due + Unusual.
+- "Total Bags in this ML" unchanged in meaning (due bags without the ML count
+  + Unusual Mails + bags entered in MLs); the explanatory line under it removed.
+- Layout marker handover-columns-v4 (regenerate earlier New format PDFs).
