@@ -1,0 +1,51 @@
+MAIL MANAGER v2.3.0 — VERIFICATION REPORT
+Date: 29 November 2026. Baseline: Offline v2.2.0.
+Platform: Linux container, Python 3.13 + Node 22, real Chromium (Playwright)
+driving the packaged server.py on disposable data folders. The bundled
+Windows runtime and launcher were NOT executed (no Windows machine).
+All results were repeated from a fresh extraction of the final ZIP.
+The plan's mockups\ folder was not supplied; PDFs follow its written spec.
+
+AUTOMATED TESTS
+- Python unittest: 90 pass (83 earlier + 7 new: login/sessions/hashing,
+  admin guards, ownership, one Set per date, master password, receipt side,
+  migration with recovery copy).
+- Node tests: 45 pass (+1 two-column count report test).
+- PDF smoke scripts and HTTP smoke (now: 401 before login, first admin,
+  cookie session, backup ZIP/JSON restore): pass.
+Intentionally updated assertions: version 2.3.0; layout markers
+mail-list-v4 / handover-v5; sorter total labels; tests that made a second
+Set on the same day now use another date (one Set per date); launcher and
+HTTP tests log in first.
+
+BROWSER: v2.3.0 (tests/browser/e2e_v230.js) — 48/48 pass
+First Admin Setup; app hidden and API 401 before login; admin adds user;
+password only as PBKDF2 hash (200,000 iterations); logout; wrong password
+refused; user cannot use admin APIs (403); admin's Set read only for user
+(banner "Owner: ADM001 — read only", controls disabled, server 403 on edit
+and delete) but printable; second Set on same date refused with owner;
+user creates and edits own Set; reopen of locked Set admin only; severe
+warning with Malayalam text, Confirm disabled until "I understand", wrong
+password keeps master data unchanged, correct password saves; server refuses
+master change without password; receipts with MMS / Section-RTN side; four
+abstract tabs, each PDF checked for content and totals; Handover PDF titled
+"Mail List" with no header totals and totals at the end; MMS, Handover,
+Sorter Mail List and Count PDFs use Helvetica-Bold only; count report flows
+into the right-hand column; activity log has login, user-add, set-new and
+MASTER entries; last admin cannot be disabled; disabled user cannot log in.
+
+BROWSER: earlier suites, now with login — all pass
+Handover 44/44, MMS Sorter 27/27 (real Copy -> Ctrl+V paste per MMS still
+exact), upgrade from real v2.2.0 data 11/11 and from v2.1.0 data 11/11
+(recovery copy before-v2-3-0, existing Sets owned by the first admin, data,
+theme, PDFs and sorter batch retained). Launcher: running v2.2.0 replaced by
+v2.3.0; unauthenticated exit refused (401); exit with launcher key works.
+
+PACKAGE
+SHA256SUMS.json verified after extraction; runtime byte-identical to v2.2.0;
+all v2.2.0 files present except the replaced v2.2.0 sample PDF.
+
+TO CHECK ON THE WINDOWS PC
+Start_Mail_Manager.cmd -> First Admin Setup -> existing Sets visible ->
+add a user -> log in as that user in another session and check read only ->
+print one Mail List and one Abstract.

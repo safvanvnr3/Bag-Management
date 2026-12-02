@@ -1,0 +1,62 @@
+TIRUR RMS MAIL MANAGER v2.0.16 - RELEASE / VERIFICATION REPORT
+14 November 2026
+
+DELIVERABLES
+Online static website ZIP and Windows offline ZIP with the existing CMD launcher
+and bundled Python runtime. No new application EXE/installer was built.
+
+CHANGES (BOTH VERSIONS)
+1. Regular templates for Mail lists handed over, scoped to destination.
+   From/To offices and ML count remain fixed in a saved template; Enter/update
+   bags updates the matching ML or adds it once. Multiple matches require
+   selecting the intended ML explicitly. New sets copy templates only.
+2. Per-ML English notes (120 characters) displayed and printed in handover PDF.
+3. Office totals Export CSV, with current filters and bag-type totals.
+4. Records resets page/selection; individual rows remain editable.
+5. Restored MMS bags, Numbered bags, Manual bags and Destination offices counters.
+6. More actions > Prepare Receipt Abstract: remembered From office, bag type,
+   bag count, Edit and Remove. Receipt entries belong to the current set.
+7. Abstract page: existing MMS Despatch Abstract and separate Receipt Abstract;
+   independent Print buttons. Browser Save as PDF can save either print view.
+
+DATA COMPATIBILITY
+Existing SQLite file path and Online IndexedDB name/version retained. New data
+uses optional extras inside existing set JSON; no destructive schema migration.
+Old backups without extras remain valid. JSON and offline SQLite backup restores
+remap ML note references. New records participate in validation, Undo and locks.
+Changing receipt entries does not alter despatch totals/PDF freshness. ML notes
+invalidate the relevant handover PDF. Existing PDF history is retained.
+Use v2.0.16 or later for editing backups containing the new optional fields;
+older software cannot reliably preserve features it does not understand.
+
+CHECKS ACTUALLY PERFORMED
+- 55 Python unittest regression tests passed (Linux host).
+- 11 Online Node regression tests passed.
+- JavaScript syntax checks passed for both app.js files.
+- Offline local HTTP smoke passed: temporary database, import, duplicate
+  prevention, remembered offices, PDF generation/save/download, ZIP and JSON
+  restore, and cross-origin request rejection. Actual Windows launcher not run.
+- Five synthetic PDFs generated with each version's actual renderer (10 total):
+  Add Time on/off, MMS/handover, numbered/manual bags, ML note and pagination.
+  Text checks confirmed uppercase numbers, blank unrecorded numbers, notes,
+  counts and time selection. Representative PDFs rendered and visually checked.
+  MuPDF showed correct native Helvetica; this host's Poppler font substitution
+  produced spacing artifacts, so layout review also used MuPDF.
+- Browser QA on isolated preview data: receipt add/edit (12 to 9), receipt and
+  despatch print views separate; regular template count update (4 to 6, one ML),
+  saved note, handover PDF download; Records navigation and CSV download.
+  Exported CSV parsed correctly with office and grand totals.
+- New set reset, locked/invalid changes, Undo, masters preservation, destination
+  template cleanup and restore note remapping covered by regression tests.
+
+LIMITS
+No physical scanner/printer, Windows CMD/runtime execution, iOS/Safari or
+exhaustive browser/device matrix was tested. Browser print views were checked;
+physical paper printing was not performed. No production user records were used
+for tests. Online data remains browser-local, without automatic cloud sync.
+
+UPDATE
+Take Backup first. Online: use the same site URL and browser profile, reload,
+and check v2.0.16; do not clear site data. Offline: Exit the old app, extract the
+whole ZIP, run Start_Mail_Manager.cmd under the same Windows user. Existing data
+opens from the same local data folder; do not re-import it unnecessarily.
