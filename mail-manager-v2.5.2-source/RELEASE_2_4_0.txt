@@ -1,0 +1,18 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.4.0 (based on v2.3.1)
+Implements items 2 and 3 of CHANGE_PLAN_v2_4_0. Item 1 (signup + remote
+approval) was deferred at the user's request.
+
+1. Order of Default ML / Default Bag Entries (admin only, server enforced)
+   - Each default row has ▲ / ▼ and a ⠿ drag handle; unsaved counts are kept.
+   - Saved per destination; new Sets keep the order. Older "regular ML
+     templates" become normal default entries the first time they are ordered.
+   - Mail List (handover) PDF: Loose Bags and Mail Lists Handed Over list the
+     default entries first in this order, then the other entries (previous
+     order). The order is part of the PDF check, so reordering marks the saved
+     PDF as changed. Layout marker handover-v7.
+2. Abstract PDFs: fixed first column
+   - First column width = its longest name (130-200 pt; longer names wrap),
+     independent of the number of bag types. Bag-type columns at least 38 pt,
+     10.5 pt bold text. Portrait -> landscape -> split into parts
+     ("Part 1 of N - bag types: ..."), each repeating the first column and the
+     total column(s) and the TOTAL row.

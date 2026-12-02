@@ -1,0 +1,28 @@
+MAIL MANAGER v2.3.1 — VERIFICATION REPORT (29 November 2026)
+Platform: Linux, Python 3.13 + Node 22, real Chromium (Playwright) driving the
+packaged server.py. Windows runtime/launcher not executed (no Windows PC).
+All results repeated from a fresh extraction of the final ZIP.
+
+Python unittest 92 pass · Node tests 46 pass · PDF + HTTP smoke pass.
+Browser suites: v2.3.x rules 55/55, v2.3.1 items 14/14, Handover 44/44,
+MMS Sorter 27/27, upgrade from v2.2.0 data 11/11.
+Launcher: running v2.3.0 replaced by v2.3.1 (launcher key), recovery copy made.
+
+v2.3.1 checks in Chromium
+1. User: no "+ Add Default" / "Remove" buttons; server 403 for a user's
+   default-entry change; admin can add.
+2. From suggestions on the destination page: first options equal the
+   destination's most used From offices (server count over all saved Sets).
+3. PDF: "Closed By  To Office  No. of Bags  Bag Type  Bag Numbers";
+   "Prepared By" and "Received By"; no "Handed Over By".
+4. Sidebar label "Section/RTN ML".
+5. Earlier Set: blank owner, shown "No owner (shared)"; user can edit it, user
+   delete refused (admin only). Upgrade of a v2.3.0 install: the Set assigned
+   at first-admin setup becomes blank; a Set created after login keeps owner.
+6. APT (master edited so the four offices belong to MANIMOOLY / PONNANI):
+   ON (default): Copy -> Ctrl+V paste: VENGARA = Tirurangadi, TanurMBR,
+   Parpanangadi bags; VELIMUKKU = Abdurahiman Nagar bag; MANIMOOLY = only its
+   own office. OFF: master MMS used; choice remembered after reload.
+7. CSV header "Office,Bag Number"; rows Office,Bag in Copy order.
+Changed test expectations: version 2.3.1, handover-v6, CSV columns,
+blank owner for earlier Sets (v2.3.0 tests adjusted accordingly).
