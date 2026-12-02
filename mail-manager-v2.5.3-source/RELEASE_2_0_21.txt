@@ -1,0 +1,32 @@
+OFFLINE LAUNCHER UPDATE — 2.0.21
+
+Problem: Start_Mail_Manager.cmd started the new Python code, but server.py
+reused any running Mail Manager server without checking its version. This
+made an extracted update continue to display the old version and old UI.
+
+Fix:
+- Read the running app's version before deciding whether to reuse it.
+- Same/newer version: reuse it; never downgrade the running app.
+- Older version: Windows shows old/new versions and asks to switch after
+  saving current scans, forms and PDFs. No keeps the old app running.
+- Yes checks for pending/failed scans, requests graceful exit over localhost,
+  waits for the existing database lock, creates/validates a SQLite recovery
+  copy, and starts this folder's app using the same saved-data location.
+- No process-name/PID killing, database deletion or duplicate import.
+- Refuse uncertain versions, failed shutdown and held database locks.
+- Loopback-only addresses, no proxy or redirect for update requests.
+- Previous themes, scan validation, sorting, CSV and PDF changes included.
+
+Validation: seven focused launcher tests cover older-to-newer switching,
+preserved sets/PDFs/theme/recovery, same-version reuse, downgrade prevention,
+pending scan protection, noninteractive consent and stale running records.
+All 65 Python tests and the local HTTP smoke passed. Actual predecessor
+server code tested with temporary data to verify legacy protocol handover.
+Windows MessageBox and actual Windows launcher execution were not available
+in this Linux test environment; the bundled Windows runtime remains intact.
+
+Update: Save work, Backup, Extract All, open this folder's
+Start_Mail_Manager.cmd, then Yes in Mail Manager update when ready.
+Check Offline v2.0.21 in the new window. Update your desktop shortcut with
+Create_Desktop_Shortcut.cmd from this folder. If you prefer manual exit,
+use Help & application options > Exit application at the bottom of old app.
