@@ -1,0 +1,7 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.6.1 (based on v2.6.0)
+- server.py --demo [--port 8080] [--data-dir DIR]: test-link mode for GitHub
+  Codespaces port forwarding. Still bound to 127.0.0.1; fixed port; URL path /;
+  accepts a request only when its Origin is the same site (Host or
+  X-Forwarded-Host); refuses the real Windows data folder; version shown as
+  "2.6.1 DEMO (test data only)".
+- Windows launcher (Start_Mail_Manager.cmd) unchanged: random URL, localhost only.

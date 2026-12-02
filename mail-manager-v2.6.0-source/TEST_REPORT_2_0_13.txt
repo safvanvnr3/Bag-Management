@@ -1,0 +1,85 @@
+TIRUR RMS MAIL MANAGER v2.0.14 — RELEASE REPORT
+Date: 12 November 2026 (IST)
+Base: v2.0.12 baseline fixes retained.
+
+IMPLEMENTED IN ONLINE AND OFFLINE
+1. Individual Mail List columns: Bag Type | No. of Bags | Closed By | Bag Numbers.
+   Handover loose-bag columns: Closed By | To Office | Bag Type | No. of Bags | Bag Numbers.
+2. Printed bag numbers are uppercase. Stored bag records are not rewritten.
+3. Unnumbered Bag Numbers cells are blank. Quantity-only office lists retain
+   the compact table without a Bag Numbers column. Counts/totals are unchanged.
+4. Add Time switch on Review & PDFs and outgoing handover. OFF on each app load.
+   ON adds the PDF generation date/time in Asia/Kolkata (IST), including after
+   midnight. Duty Set Date stays unchanged. All-MMS generation shares one time.
+   Saved PDFs retain their original timestamp. Regenerate to get a new time.
+5. Saved PDF freshness checks the new layout and selected Add Time option.
+   Earlier layouts and the opposite time option remain available in history.
+
+DATA COMPATIBILITY
+Offline SQLite schema and %LOCALAPPDATA%\TirurMailManager2 data path unchanged.
+Online IndexedDB name/schema unchanged. No destructive migration or reset.
+Existing sets, notes, history, backups and PDF bytes are retained.
+The existing layoutVersion field stores mail-list-v3 or mail-list-v3-time.
+Old backups remain readable; restored history retains the PDF option marker.
+The test website has a separate browser origin: old website data does not
+appear there automatically. JSON export/restore is available when needed.
+
+TESTS ACTUALLY PERFORMED — ALL PASSED
+- Python unittest discovery: 43 tests (Linux host, not Windows runtime).
+  Covers mutation/undo/locks, duplicate prevention, 2,000 bags, import,
+  destination transfer, notes, SQLite migration, JSON/SQLite backup/restore,
+  legacy PDFs, Add Time freshness and restored option markers.
+- PDF import parser: 13 Node tests.
+- Online model regression: 5 Node tests/files as reported by node --test.
+- Local HTTP smoke: import, duplicates, remembered From office, PDF generate/
+  save/download, ZIP + JSON restore and localhost origin protection.
+- JavaScript syntax: 25 application files.
+- Five synthetic PDF cases generated using each application's real renderer:
+  multi-page MMS time OFF/ON, handover OFF/ON, quantity-only office list.
+  Five cases cover 12 pages per version. Online and Offline rendered pages
+  and extracted text match exactly.
+- PDF checks: column order, blank manual-number cell, uppercase numbers,
+  every one of 180 numbered bags present once, total 185, handover total 14,
+  time absent when OFF, and UTC-to-IST next-day conversion when ON.
+- Visual inspection: office first/continuation pages, blank manual row,
+  quantity-only layout and handover layout.
+- Managed Chrome preview: loaded sample data, saved a Malayalam/English note,
+  generated/saved PDFs with Add Time OFF and ON, downloaded the timed PDF,
+  changed the toggle back and verified the matching earlier PDF became Current.
+  Confirmed switch exists on handover screen too.
+- Downloaded browser-generated 3-page PDF rendered and inspected: Malayalam
+  note visible, 3 bags, correct columns, generation time IST, unchanged Set Date.
+- Package integrity and unchanged Windows runtime bytes checked.
+
+PUBLICATION
+Private test site successfully published using Sites on 12 November 2026.
+https://tirur-rms-mail-manager-test-2013.safvanvnr.chatgpt.site
+Source commit: 50afd0373450161058d5da25d8d2ec49965f360b
+Hosted URL opened and showed the expected ChatGPT login gate. Sign in using
+this ChatGPT account to access. The hosted app was not tested past that gate;
+interactive app tests above were performed in the managed preview.
+
+LIMITS
+No Windows launcher execution, physical printer output, barcode hardware,
+iPhone/Safari testing or existing production-site deployment was performed.
+Browser UI screenshots timed out; PDF page rendering/visual checks succeeded.
+No user duty database was modified during testing.
+
+UPGRADE
+Offline: back up in old app, Exit application, extract the entire new ZIP,
+run Start_Mail_Manager.cmd under the same Windows user. Existing data opens
+from the same location; do not restore it again unless recovery is intended.
+Online existing installation: export JSON, replace assets on the same origin,
+keep the same browser profile, reload and verify Version 2.0.14.
+The test link can be tried with Load sample (3 bags), then Review & PDFs.
+Generate new PDFs to use this layout. Old saved PDFs do not change.
+
+REPRODUCIBLE CHECKS (development environment)
+Offline folder: python -B -m unittest discover -s tests -v
+Offline folder: node --test tests/pdf-excel.test.cjs
+Offline folder: python -B tests/http_smoke.py /absolute/temp/http.pdf
+Online folder: node --test tests/*.test.cjs
+Either folder: node tests/pdf_options_smoke.cjs /absolute/temp/pdf-options
+Synthetic PDF script asserts IST conversion and unchanged source state.
+Text/geometry and rendered-image comparisons were additionally performed
+with PyMuPDF on the generated fixtures in the release validation environment.

@@ -1,0 +1,10 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.6.0 (based on v2.5.3)
+- New page DR Preparation (tabs: Daily Report (DR) / Error Reports (ER)).
+- Data per Set in extras.dr {office, reports}, extras.er [..], extras.drDefaults
+  (admin only, carried to new Sets). Validated on the server: English text,
+  allowed styles only (b/i/u, left/center/right, list, normal/large), tables up
+  to 60 x 12. Undo, ownership, backup/restore and PDF history include them.
+- PDFs: DR (layout dr-v1) and ER (er-v1), A4, black text; headings bold +
+  underlined; ER: signature of Mail Agent + office seal box after every ER, an ER
+  starts on a new page unless it fits in the remaining space.
+- No new .exe; same ZIP + Start_Mail_Manager.cmd; existing data unchanged.

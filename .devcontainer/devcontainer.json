@@ -1,0 +1,9 @@
+{
+  "name": "Tirur RMS Mail Manager - test link (demo data only)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Mail Manager demo", "onAutoForward": "openBrowser" }
+  },
+  "postAttachCommand": "bash .devcontainer/start-demo.sh"
+}

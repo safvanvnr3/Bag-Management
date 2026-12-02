@@ -1,0 +1,12 @@
+MAIL MANAGER v2.6.1 — VERIFICATION REPORT (2 December 2026)
+Platform: Linux + real Chromium (Playwright). Windows runtime was NOT executed.
+From a fresh extraction of the release ZIP (SHA256SUMS: 0 mismatches):
+- Python unittest 111 pass (new: demo mode accepts the same site incl. a Codespaces
+  forwarded host, refuses other Origins with 403, labels the version DEMO, uses only
+  its own data folder and refuses the real data folder). HTTP smoke pass (normal mode).
+- Node dr_pdf 5 pass.
+- Browser v2.6.0 suite 27/27 in normal mode AND 27/27 in demo mode (same steps:
+  typing, Ctrl+B, Tab in tables, real clipboard paste, DR PDF, Create ER, Print ER,
+  Save as Default -> new Set, suggestions).
+- .devcontainer/start-demo.sh run on Linux: starts the newest source on port 8080 and
+  does not start a second copy. GitHub Codespaces itself was not run from here.

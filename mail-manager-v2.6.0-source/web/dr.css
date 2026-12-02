@@ -1,0 +1,42 @@
+/* v2.6.0 DR Preparation */
+.dr-tabs{margin-bottom:10px}
+.dr-top{display:grid;grid-template-columns:minmax(220px,2fr) minmax(120px,1fr) auto;gap:12px;align-items:end}
+.dr-top label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.dr-top #drState{grid-column:1/-1;margin:0}
+.dr-top .warning,#drState.warning{color:#9a5b00;font-weight:600}
+.dr-report{margin-top:12px}
+.dr-report-top{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.dr-sl{font-weight:700;font-size:1.1em;min-width:2.2em;text-align:center;padding:6px 0}
+.dr-heading{flex:1 1 320px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.dr-er>.dr-heading{margin-top:8px}
+.dr-heading input{font-weight:700;text-decoration:underline}
+.dr-report-ctl{display:flex;gap:6px;flex-wrap:wrap}
+.dr-block{border:1px solid var(--line,#ccc);border-radius:6px;margin-top:10px;padding:6px;position:relative}
+.dr-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dr-tools button,.dr-tools select{min-width:32px;padding:3px 8px;width:auto;flex:0 0 auto}
+.dr-tools button.on{outline:2px solid currentColor}
+.dr-sep{width:10px}
+.dr-block-ctl{margin-left:auto;display:flex;gap:4px}
+.dr-edit{min-height:3.2em;padding:8px;border:1px solid var(--line,#ccc);border-radius:4px;background:#fff;color:#111;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.dr-edit:empty:before{content:attr(data-placeholder);color:#888}
+.dr-edit.size-large{font-size:1.25em}
+.dr-edit.list{padding-left:22px;position:relative}
+.dr-edit.list:before{content:"\2022";position:absolute;left:8px}
+.dr-suggest{position:absolute;z-index:20;left:6px;right:6px;background:#fff;color:#111;border:1px solid #888;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;max-height:260px;overflow:auto}
+.dr-sug-item{display:flex;gap:4px;margin-top:4px}
+.dr-sug-item button:first-child{flex:1;text-align:left;white-space:normal}
+.dr-table-wrap{overflow-x:auto}
+.dr-table table{border-collapse:collapse;width:100%}
+.dr-table td{border:1px solid var(--line,#ccc);padding:0}
+.dr-table td input{width:100%;min-width:90px;border:0;padding:6px;box-sizing:border-box}
+.dr-table tr.dr-head input{font-weight:700}
+.dr-table .dr-colctl,.dr-table .dr-rowctl{border:0;text-align:center;padding:2px}
+.dr-table .dr-colctl button,.dr-table .dr-rowctl button{padding:1px 6px;font-size:.8em}
+.dr-add{display:flex;gap:8px;margin-top:8px}
+.dr-srm{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-weight:600}
+.dr-srm textarea{font-weight:400}
+.dr-addrep{margin:14px 0}
+.dr-defaults{margin-top:14px}
+.dr-deflist td{vertical-align:middle}
+.dr-deflist .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.dr-top{grid-template-columns:1fr}}

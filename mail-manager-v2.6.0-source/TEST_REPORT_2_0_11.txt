@@ -1,0 +1,27 @@
+TIRUR RMS MAIL MANAGER v2.0.11 — FONT / PDF PRINT CHECK
+
+SOURCE: User-supplied EMMS 1(1).pdf. PDF inspection found:
+  - Regular table entries: Helvetica 12 pt
+  - Table headers: Helvetica-Bold 12 pt
+
+UPDATE:
+  - Individual Office ML entries: Helvetica 12 pt; bag numbers retain 3-column grid.
+  - MMS Covering entries: Helvetica 12 pt, including vector ML/bag count with notes.
+  - Handover Mail List entries: Helvetica 12 pt; compact loose-bag-number grid unchanged.
+  - PDF StandardFonts Helvetica/HelveticaBold now retained without NimbusSans override.
+
+CHECKS EXECUTED:
+  - JavaScript syntax validated with node --check.
+  - 55 Python unit tests: PASS.
+  - Online destination tests: PASS.
+  - Local HTTP API, backup, PDF generation, and restore smoke test: PASS.
+  - LIST 1 and LIST 2 PDF import smoke: PASS (186 rows).
+  - Node generation: dense multi-page Office/Covering and Handover PDFs.
+  - Chromium OffscreenCanvas: English and Malayalam covering note PDFs.
+  - PyMuPDF: actual PDF table fonts Helvetica, entries 12 pt.
+  - Rendered sample PDFs reviewed for table overlap and readability.
+
+NOT VERIFIED: printing on an actual Windows printer.
+
+Re-generate previously saved PDFs to use the improved typography.
+No saved data or existing PDF history is modified by the update.

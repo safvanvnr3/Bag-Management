@@ -1,0 +1,19 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.5.1 (based on v2.5.0)
+
+1. Section/RTN ML New format PDF
+   - Below the table: "Total Bags in this ML : N" with the sum shown as
+     "(Due Mails a + Unusual Mails b + Bags in MLs c)". As requested, Due Mails
+     includes the TB column (number of MLs). MAIL_LIST.xlsx example: 4 + 6 + 7 = 17.
+   - Details that do not fit beside the count are printed on a full-width line
+     under the counts, now right-aligned. Details beside the count stay as before.
+   - Layout marker handover-columns-v2: earlier New format PDFs show as
+     Older version; generate again for the new total line.
+2. MMS Bag Sorter "For Despatching in APT"
+   - Cause: in the office master Tirurangadi SO, TanurMBR SO and Parpanangadi
+     SO already belong to VENGARA and Abdurahiman Nagar SO to VELIMUKKU, so the
+     switch changed nothing.
+   - ON (default): those offices go to VENGARA / VELIMUKKU (unchanged).
+   - OFF: each office goes to the MMS chosen in the new Admin > APT offices tab
+     ("As in office master" when not chosen). The Sorter hint lists the MMS used
+     for each of the four offices. Counts, Copy, CSV, Count PDF and Mail List
+     PDF follow the switch. Admin changes are logged.

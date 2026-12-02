@@ -1,0 +1,28 @@
+TIRUR RMS MAIL MANAGER v2.0.11 — clearer PDF tables
+
+Reference: EMMS 1(1).pdf, Kozhikode PH Regular Mail List, which uses
+Helvetica Regular 12 pt for table entries and Helvetica Bold 12 pt
+for table headers.
+
+1. Individual office Mail Lists: table entries and bag-number grids
+   now use Helvetica Regular 12 pt. Column widths, row heights, wrapping
+   and pagination are adjusted to avoid collisions. The original
+   three-column bag number arrangement is preserved.
+2. MMS Mail List Covering: header and table text now use Helvetica
+   12 pt. The ML/bag count remains sharp vector text even when a covering
+   note is present. Malayalam/English notes still render separately.
+3. MLs to RMS/ICH/Sections handover: the 'Mail lists handed over'
+   table uses Helvetica 12 pt. Dense loose-bag-number columns retain
+   their existing compact layout so long numbers do not overflow.
+4. Font handling: PDFs use native PDF Helvetica and Helvetica-Bold,
+   matching the reference rather than substituting an embedded
+   NimbusSans font program. No outside font files required.
+5. No changes to bag totals, saved sets, ML notes, backup, importing,
+   app security or existing records.
+
+NOTE: Previously generated PDFs stored in history do not change.
+Re-generate a Mail List PDF to use the updated font/layout.
+
+Testing: Node PDF generation, PyMuPDF font/size checks, browser
+OffscreenCanvas covering notes (English/Malayalam), rendered sample PDFs.
+Windows printer hardware has not been tested.

@@ -1,0 +1,17 @@
+TIRUR RMS MAIL MANAGER v2.0.10 — TEST REPORT
+
+1. Python core/store/upgrade tests: 55 passed, including 5 new covering-note tests.
+2. Local HTTP API smoke test: passed (native server, PDF history, backup/restore).
+3. PDF import smoke using supplied LIST 1–4 PDFs: passed, 422 distinct bags imported with duplicate prevention and quantity-only mode.
+4. JavaScript syntax checks: passed for online and desktop app/PDF modules.
+5. Covering PDF rendering in Node, using a canvas compatibility shim: passed and visually inspected.
+   - Includes English short note, Malayalam short note and an unannotated office.
+   - All three appear in the same cover table with unchanged counts.
+   - PDF has 4 pages (1 covering + 3 office mail lists).
+6. No-covering-note PDF generated successfully.
+7. Actual Windows 10 GUI, Chrome/Edge printing and physical printer tests: NOT performed.
+8. Online live deployment: NOT performed.
+9. Browser UI automation was unavailable due environment browser security restrictions;
+   only source code/syntax and backend/PDF logic tested.
+
+Security/PIN functionality was not included in this release.

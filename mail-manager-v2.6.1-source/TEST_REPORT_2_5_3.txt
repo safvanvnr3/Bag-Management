@@ -1,0 +1,6 @@
+MAIL MANAGER v2.5.3 — VERIFICATION REPORT (2 December 2026)
+Linux + real Chromium; Windows runtime not executed. From the extracted ZIP:
+Python unittest 102 pass; Node tests 58 pass (MAIL_LIST.xlsx example: box Due 4,
+Unusual 6, Total 10; "Total Bags in this ML : 15"; no breakdown line; TOTAL row
+2/2/0/0/4/1/1/0); HTTP smoke pass; browser v2.5.0 suite (New format, signup,
+versions, old-version block) and v2.5.1 suite (APT) pass.

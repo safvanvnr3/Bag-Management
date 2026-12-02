@@ -1,0 +1,65 @@
+MAIL MANAGER v2.2.0 — VERIFICATION REPORT
+Date: 28 November 2026. Baseline: user-supplied Offline v2.1.0 ZIP.
+Platform: Linux container, Python 3.13 + Node 22, real Chromium (Playwright)
+driving the packaged server.py on disposable data folders. The bundled
+Windows runtime (pythonw.exe) and Windows launcher were NOT executed: no
+Windows machine was available. Check on the PC as listed at the end.
+All results below were repeated from a fresh extraction of the final ZIP.
+
+AUTOMATED TESTS
+- Python unittest: 83 pass (75 existing + 8 new Handover storage tests).
+- Node tests: 44 pass (40 existing + 4 new sorter import/duplicate tests).
+- PDF smoke scripts and HTTP smoke (backup ZIP/JSON restore, origin check): pass.
+Changed existing assertions (intentional, documented):
+- test_pdf_layout: current handover PDF marker is now handover-v4.
+- sorter.test: "different Mail List IDs are a conflict" replaced by
+  "same offices count once; a different Closed By is still a conflict".
+- http_smoke: expected version 2.2.0.
+
+BROWSER: HANDOVER (tests/browser/e2e_handover.js) — 44/44 pass
+Hub shows Section / RTN / Office with + Add; existing 2A, 2B, ICH visible on
+first open; RTN destination added; destination page columns exactly as
+specified; 2 MLs/5 bags + 1 loose = Total 6; repeated Save keeps 2/5/1;
+invalid and duplicate numbers refused; lowercase numbers uppercased; manual
+scan and manual ML still work; manual ML duplicating a default refused;
+Set Date keeps unsaved values; Generate PDF saved the edited count first;
+PDF heading, column order, loose-before-ML, all numbers, notes, subtotals,
+grand total, signatures; 140-number multipage PDF has every number once;
+new set shows defaults with blank values; old set reopens with its values;
+backup ZIP and JSON restore keep values, defaults, notes and groups.
+
+BROWSER: MMS BAG SORTER (tests/browser/e2e_sorter.js) — 27/27 pass
+Root cause reproduced with v2.1.0 (header names, missing cell references,
+repeated bag with different/blank Mail List ID or Bag Type, invisible
+characters, Total footer rows -> review -> every Copy disabled). With
+v2.2.0 all 9 such variants import (9 unique bags, Copy enabled); 3 genuine
+error variants (different Closed To, invalid bag number, missing office)
+still pause exports.
+Copy test: two BagReceive files, two MMS, one bag in both. Copy clicked in
+Chromium, Ctrl+V into a multiline textarea, pasted text compared with the
+expected list computed from the office master:
+  MANIMOOLY  5 lines = expected, VALANCHERY 4 lines = expected;
+  one bag per line; no heading, serial, comma, duplicate or other-MMS bag;
+  repeated bag appears once.
+CSV per MMS, PDF upload (Mail List ID read), scan lookup (Bag Number, From,
+Closed To, Mail List ID, both occurrences), Count PDF (office counts, MMS
+totals, grand total 12) and Mail List PDF (From/To/Set Date, all 12 bags
+once) verified.
+
+UPGRADE (tests/browser/e2e_upgrade.js) — 10/10 pass
+Data created by the untouched v2.1.0 app, then opened by v2.2.0: same set,
+bags, MLs, ML note, theme, sorter batch, PDF history (MMS PDF current; old
+handover PDF shown as older layout). Old regular ML template appears as a
+Default ML Entry with its count. Launcher switch from a running v2.1.0 with
+--replace-running: old server exited, v2.2.0 started, validated recovery
+copy "before-update-2.1.0-to-2.2.0" created.
+
+PACKAGE
+147 files; SHA256SUMS.json verified after extraction; runtime folder is
+byte-identical to v2.1.0; all v2.1.0 files present; version shown in the
+app: "Offline • v2.2.0". No new EXE.
+
+TO CHECK ON THE WINDOWS PC
+Start_Mail_Manager.cmd from the new folder; confirm Offline • v2.2.0 and that
+existing sets appear; Handover > a destination > Save > Generate PDF > print
+one page; MMS Bag Sorter > Copy one MMS > paste in Notepad.

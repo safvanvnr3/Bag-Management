@@ -1,0 +1,84 @@
+MMS BAG SORTER — MAIL MANAGER v2.2.0
+
+തുടങ്ങാൻ
+1. പഴയ app-ൽ Backup download ചെയ്ത് Help & application options > Exit application.
+2. പുതിയ ZIP മുഴുവനായി പുതിയ folder-ലേക്ക് Extract All ചെയ്യുക.
+3. Start_Mail_Manager.cmd തുറക്കുക. Sidebar-ൽ Offline v2.2.0 പരിശോധിക്കുക.
+4. ഒരേ Windows account ഉപയോഗിച്ചാൽ നിലവിലെ sets സ്വയം ലഭിക്കും.
+5. MMS Bag Sorter തുറന്ന് + Add Excel / PDF Files അമർത്തുക.
+
+ONE PAGE / EXISTING MASTER
+The active set's routes, offices and aliases are the only MMS master.
+The grouping destination is Closed To. The order follows this existing master.
+No second MMS Settings page or master Excel upload is required.
+Update master mappings through the app's existing Settings when needed.
+
+IMPORT
+Select several .xlsx, .xlsm, CSV and original text Regular Mail List PDFs.
+Excel requires Bag Number, Closed From Office / Closed By / From Office,
+and Closed To Office / Closed To / To Office. Mail List ID is optional.
+The BagReceive sheet is preferred when present. Legacy .xls: save as .xlsx.
+PDF supports the supplied SrNo, Bag Number, Bag Type, Closed By, Closed To
+layout, including a final office cell continuing on the next page.
+One Mail List ID per PDF. Select multiple PDFs together for multiple lists.
+Scanned/photo PDFs and unrelated PDF layouts are not supported; use OCR or
+export the original text PDF first. Never assume a failed file was imported.
+Limits: Excel 15 MB and 20,000 rows/file; PDF 25 MB and 200 pages/file;
+500 files / 50,000 source rows / 35 MB saved batch. Use New Batch for more.
+
+COUNTS AND REVIEW
+Only valid bag numbers (3 letters + 10 digits) with both offices are accepted.
+Numbers are uppercased. A bag repeated with the same Closed By and Closed To
+counts once, even if its Mail List ID or Bag Type differs (listed in Review
+for information). A different Closed By / Closed To needs a record choice or
+exclusion in Review. v2.2.0 also accepts headings such as Bag No., Closed By
+Office, Closed To Office Name, Excel files without cell references, and
+ignores "Total" footer rows.
+Invalid rows can be corrected or excluded; original values are retained.
+An already-imported identical file is skipped. Remove failed files, or retry
+them successfully, before exporting. Valid files remain saved for review.
+Unmatched offices are visible; they stay in the full Mail List and the
+Unmatched section of Count PDF, but cannot belong to an MMS Copy/CSV.
+Grand total = accepted unique bags, including unmatched bags.
+
+COPY / CSV
+Each MMS row has Copy and CSV buttons. Copy is bag numbers only, one per line.
+CSV contains a single Bag Number column with a header. Both use the same
+master office order and uppercase bag numbers. CSV is also available when
+browser clipboard permission is blocked.
+
+SCAN / FIND
+Focus the Bag Number box, scan/type, and press Enter. It shows Bag Number,
+From / Closed By, Closed To, Mail List ID, MMS and source file/page/row.
+Every occurrence is retained for review. Search is within the selected
+sorter batch. Missing source IDs are shown as Not available in source.
+
+PDF DOWNLOADS
+Count PDF: each MMS heading, offices with bags, office counts, MMS subtotal,
+then the next MMS; grand total includes unmatched bags.
+Create Mail List: enter From Office, To Office, Set Date. These are the PDF
+header; they do not replace each bag's original Closed By / Closed To.
+The PDF includes all accepted unique bags, the four requested columns,
+repeated page headers, page numbers, total and signature spaces.
+PDF ready > Download PDF saves a copy; Open PDF / Print opens the viewer.
+These sorter PDFs are generated from the batch; they are not added to the
+existing operational Mail Lists PDF history. Download PDFs you need to keep.
+PDF names/offices use the bundled English print font; unsupported characters
+produce an error instead of silently changing source text.
+
+SAVED BATCHES / BACKUP
+Imports and corrections are saved in the local database for the current set.
+New Batch keeps previous batches. Choose an earlier batch from the dropdown.
+Removing a file affects that sorter batch only, not the original source file.
+Regular Bag Entry, Abstract and existing Mail List quantities are unchanged.
+The standard Backup ZIP and JSON include sorter batches. Restore adds sets
+with their batches and leaves current sets in place, as in the existing app.
+Original uploaded file bytes are not embedded in the database; extracted
+rows, source names, hashes, page/row references and corrections are saved.
+Keep the original Excel/PDF files if you may need to re-import them.
+
+CHECKED / TO CHECK ON YOUR PC
+The supplied Excel (267) plus PDF (50) gave 317 unique, matched bags.
+Automated tests, old-version upgrade and backup/restore checks passed.
+Native Windows launch, browser clipboard, physical scanner and printer
+remain to be checked on the user's PC. See TEST_REPORT_2_1_0.txt.

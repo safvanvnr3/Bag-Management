@@ -1,0 +1,32 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.1.0
+Based on the supplied v2.0.22 package. Release date: 26 November 2026.
+
+New sidebar page: MMS Bag Sorter
+- Multiple Excel / original text Regular Mail List PDFs in one batch.
+- Current set's existing MMS / office master and aliases; no MMS Settings.
+- MMS name, count, Copy (one bag number/line) and bag-number CSV.
+- MMS/office count PDF with subtotals and a grand total.
+- Bag scan/search with Closed By, Closed To, original Mail List ID and source.
+- Create Mail List with From, To and Set Date; all accepted unique bags;
+  SlNo, Bag Number, Closed By, Closed To; total and page numbering.
+- Saved batches, duplicate review, corrections with originals retained,
+  explicit failed-file and unmatched-office review.
+- Sorter data included in JSON / ZIP backup and recovery restores.
+- Existing themes and operational bag workflows retained.
+
+Upgrade
+Take a backup, then use Exit application in the old app. Extract this entire
+ZIP to a new folder and open Start_Mail_Manager.cmd. Check Offline v2.1.0.
+Use the same Windows account. Existing data remains at the same location;
+do not delete the data folder or restore another copy when sets already show.
+If the older app is still running, the existing launcher offers a version
+switch, checks pending scans and creates a validated pre-update recovery copy.
+Run Create_Desktop_Shortcut.cmd to point the desktop shortcut to this folder.
+
+Technical scope
+Additive sorter_batches SQLite table; existing operational tables unchanged.
+No new runtime downloads; existing bundled Python, PDF.js, JSZip and PDF-lib.
+Sorter's Mail List ID metadata is opt-in in the existing PDF parser; existing
+PDF-to-Excel behavior and its pagination tests remain passing.
+No online website deployment was made; this package is the offline app.
+See MMS_SORTER_GUIDE.txt and TEST_REPORT_2_1_0.txt for supported files and checks.
