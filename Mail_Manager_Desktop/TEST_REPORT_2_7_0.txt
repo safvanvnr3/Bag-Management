@@ -1,5 +1,6 @@
 MAIL MANAGER v2.7.0 — VERIFICATION REPORT (3 December 2026)
 Platform: Linux + real Chromium (Playwright). Windows runtime was NOT executed.
+- HTTP smoke (server.py, real HTTP API, PDF save, ZIP + JSON restore): pass.
 - Python unittest: 117 pass (new: signup is an active User at once; waiting 2.5/2.6 signups are
   activated on upgrade with temporary IDs closed and Sets moved; officeOrder admin-only, master
   confirmation, same-office check, other MMS keep places, new Sets carry the order; customOffice add /

@@ -1,5 +1,5 @@
 """Exercise the packaged local server using temporary data, never a live duty DB."""
-import base64,io,json,queue,subprocess,sys,tempfile,threading,urllib.error,urllib.request,zipfile
+import base64,re,io,json,queue,subprocess,sys,tempfile,threading,urllib.error,urllib.request,zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 
@@ -20,7 +20,7 @@ def run(output):
    except urllib.error.HTTPError as e:assert e.code==401
    urllib.request.install_opener(urllib.request.build_opener(urllib.request.HTTPCookieProcessor()))
    assert api('setup-admin',emp_id='ADM001',name='Admin',password='secret123')['user']['role']=='admin'
-   result=api('state');assert result['version']=='2.6.1';s=result['state'];assert s['owner']==''
+   result=api('state');assert result['version']==re.search(r"VERSION='([^']+)'",(Path(__file__).resolve().parents[1]/'core.py').read_text()).group(1);s=result['state'];assert s['owner']==''
    for f in ['index.html','app.js','sha256.js','bag-rules.js','aesthetic.css','theme.js','pdf-worker.js','pdf.js']:
     with urllib.request.urlopen(url+f,timeout=5) as r:assert r.status==200 and r.read()
    with urllib.request.urlopen(url+'index.html',timeout=5) as r:
