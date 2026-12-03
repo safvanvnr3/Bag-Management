@@ -11,7 +11,7 @@ VERSION='2.6.1'
 PDF_LAYOUT_VERSION='mail-list-v4'
 HANDOVER_LAYOUT_VERSION='handover-v7'
 REGULAR_LAYOUT_VERSION='regular-mail-v2'
-MASTER_OPS=('masters','destination')
+MASTER_OPS=('masters','destination','officeOrder')
 # v2.5.0 Section/RTN ML "New format" (MAIL_LIST.xlsx): 8 fixed columns; bag types mapped by code.
 COLUMNS_LAYOUT_VERSION='handover-columns-v5'
 NEW_FORMAT_COLUMNS=[('TB','TB','due'),('MAIL','MAIL BAG','due'),('BO','B/O BAG','due'),('AC','A/C BAG','due'),
@@ -451,6 +451,7 @@ class Store:
         if op=='unlock' and actor and actor['role']!='admin':raise PermissionError('Only an admin can reopen a locked Set.')
         if op=='trash' and actor and actor['role']!='admin' and not s.get('created_by'):raise PermissionError('This Set has no owner. Only an admin can delete it.')
         if op=='handoverDefault' and actor and actor['role']!='admin':raise PermissionError('Only an admin can add or remove Default ML / Bag entries.')
+        if op=='officeOrder' and actor and actor['role']!='admin':raise PermissionError('Only an admin can change the order of offices.')
         if op in MASTER_OPS:self.check_master(p,actor,op)
         if op=='setup' and p.get('date')!=s['date']:self.one_per_day(date(p.get('date')),sid)
         if p.get('queueId'):
@@ -604,6 +605,18 @@ class Store:
                 if name_ in ex:ex[name_]=[r for r in ex[name_] if r['office'] in oids and r['type'] in tids]
             updated['extras']=ex
             s.update(updated)
+        elif op=='officeOrder':
+            # v2.7.0: new order of one MMS's offices (admin only). Offices of other MMS keep their places;
+            # MMS PDFs, the Quantity table and office totals follow this order, and new Sets carry it.
+            rid=p.get('routeId');ids=p.get('ids')
+            if rid not in {r['id'] for r in s['routes']}:raise ValueError('MMS not found.')
+            slots=[i for i,o in enumerate(s['offices']) if o['routeId']==rid]
+            current={s['offices'][i]['id'] for i in slots}
+            if not isinstance(ids,list) or len(ids)!=len(slots) or set(ids)!=current or not all(isinstance(x,str) for x in ids):
+                raise ValueError('The office list changed. Refresh and arrange the order again.')
+            by_id={o['id']:o for o in s['offices']};offices=list(s['offices'])
+            for i,oid in zip(slots,ids):offices[i]=by_id[oid]
+            s['offices']=offices
         elif op=='lock':s['locked']=1
         elif op=='unlock':s['locked']=0
         elif op=='trash':s['deleted']=1
@@ -618,7 +631,7 @@ class Store:
                 self.db.execute('DELETE FROM events WHERE set_id=? AND id NOT IN (SELECT id FROM events WHERE set_id=? ORDER BY id DESC LIMIT 20)',(sid,sid))
             s['rev']+=1;self.write(s,validated=True)
             if actor and op not in ('add',):
-                detail=s['date']+' / '+s['name']+(' / '+str(p.get('operation','')) if op in MASTER_OPS+('handoverDefault',) else '')
+                detail=s['date']+' / '+s['name']+(' / '+str(p.get('operation','') or p.get('routeId','')) if op in MASTER_OPS+('handoverDefault',) else '')
                 self.auth.log(actor['emp_id'],('MASTER-' if op in MASTER_OPS else 'set-')+op,detail)
             if p.get('queueId'):
                 entry['status']='done';entry['error']='';self.setting('scan:'+p['queueId'],pack(entry))

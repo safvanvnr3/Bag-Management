@@ -1,0 +1,10 @@
+/* v2.7.0 Quantity table: the row being entered has its own colour, the cell being typed in has a strong
+   border, and cells that already hold a quantity are tinted. Works with every theme. */
+:root{--qty-row:#fff3c4;--qty-row-first:#ffe9a0;--qty-cell:#fffbea;--qty-cell-border:#c48a00;--qty-filled:#e3f3e6;--qty-filled-text:#14532d}
+:root[data-theme=dark]{--qty-row:#3b3313;--qty-row-first:#4a3f12;--qty-cell:#2b2610;--qty-cell-border:#f2c94c;--qty-filled:#173b2c;--qty-filled-text:#9ff0c9}
+.bulk tbody tr:focus-within td{background:var(--qty-row)!important}
+.bulk tbody tr:focus-within td:first-child{background:var(--qty-row-first)!important;font-weight:700;box-shadow:inset 4px 0 var(--qty-cell-border),3px 0 3px #0001}
+.bulk td input:not(:placeholder-shown){background:var(--qty-filled);color:var(--qty-filled-text);font-weight:700}
+.bulk td input:focus{background:var(--qty-cell)!important;border-color:var(--qty-cell-border)!important;outline:2px solid var(--qty-cell-border);outline-offset:0}
+.qty-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0 10px}.qty-legend span{display:inline-flex;align-items:center;gap:6px}
+.qty-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #0002}.qty-legend .qty-l-row{background:var(--qty-row)}.qty-legend .qty-l-filled{background:var(--qty-filled)}

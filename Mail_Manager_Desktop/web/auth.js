@@ -75,6 +75,7 @@ updateTop = function () {
 let masterPending = null;
 function masterDescribe(op, p) {
   if (op === "masters") return "Offices / bag types / MMS routes / aliases";
+  if (op === "officeOrder") return "Order of offices in MMS " + (S.routes.find((r) => r.id === p.routeId)?.name || p.routeId);
   const name = p.name || S.destinations[p.key] || "";
   return "RMS / ICH / Section destination — " + ({ add: "Add", edit: "Edit", delete: "Delete" }[p.operation] || p.operation) + (name ? ": " + name : "");
 }
@@ -115,7 +116,7 @@ closeModal = function () {
 };
 const authChange = change;
 change = async function (op, p = {}, scan = false) {
-  if ((op === "masters" || op === "destination") && !p.confirm) p = { ...p, confirm: await masterConfirm(masterDescribe(op, p)) };
+  if ((op === "masters" || op === "destination" || op === "officeOrder") && !p.confirm) p = { ...p, confirm: await masterConfirm(masterDescribe(op, p)) };
   return authChange(op, p, scan);
 };
 
