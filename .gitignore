@@ -1,0 +1,4 @@
+Mail_Manager_Desktop/runtime/
+__pycache__/
+*.pyc
+node_modules/
