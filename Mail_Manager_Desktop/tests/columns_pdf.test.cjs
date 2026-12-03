@@ -63,3 +63,20 @@ test('v2.5.1: details on their own line are right-aligned',async()=>{
  assert(Math.abs(own.x+f.widthOfTextAtSize(own.s,10)-(R-4))<1.5,'right edge');
  assert(inline.x<R-f.widthOfTextAtSize(inline.s,10)-20,'inline details stay left-aligned beside the count');
 });
+test('v2.7.0: long OFFICE OF DESTINATION / DESPATCH names grow the row and do not overlap the next row',async()=>{
+ const s=excelState();
+ s.offices.push({id:'o9',name:'Thiruvananthapuram Head Post Office Accounts Branch Delivery Section'});
+ s.handoverBags=[{scope:'CT',office:'o9',type:'t1',closed:'Short SO',number:'',qty:1},{scope:'CT',office:'o5',type:'t5',closed:'Kuttippuram Railway Mail Service Sub Record Office Long Name',number:'',qty:1}];
+ s.nextSet.CT.mailLists=[{id:'m1',from:'Tirur RMS L2U',to:'Kozhikode Regional Mail Office International Speed Post Hub',mls:1,bags:2,note:''}];
+ const t=(await text(await ColumnsPDF.build(s,'CT'))).filter(i=>i.p===1&&i.s.trim());
+ const L=36,col=(i,a,b)=>i.x>=a&&i.x<b;
+ const toItems=t.filter(i=>col(i,L+108,L+226)&&i.y<600),fromItems=t.filter(i=>col(i,L,L+108)&&i.y<600&&i.s!=='TOTAL');
+ const rowStarts=[...new Set(t.filter(i=>col(i,L+226,595)&&/^\d+$/.test(i.s)&&i.y<600).map(i=>Math.round(i.y)))].sort((a,b)=>b-a); // count baselines, one per row
+ assert(rowStarts.length>=3,'three data rows (plus TOTAL)');
+ // no two lines in the same name column are closer than one line apart (overflowing text would sit on the next row's text)
+ for(const items of [toItems,fromItems]){const ys=items.map(i=>i.y).sort((a,b)=>b-a);for(let k=1;k<ys.length;k++)assert(ys[k-1]-ys[k]>=12,'overlapping lines at y '+ys[k-1]+' and '+ys[k]);}
+ // the TOTAL row sits below the last destination line
+ const total=t.find(i=>i.s==='TOTAL'&&i.x<100);assert(Math.min(...toItems.map(i=>i.y))-total.y>=12,'TOTAL row overlaps the last row');
+ assert(toItems.length>=4,'long destination names wrap onto several lines');
+ fs.writeFileSync(path.join(require('node:os').tmpdir(),'columns_long_names.pdf'),await ColumnsPDF.build(s,'CT'));
+});

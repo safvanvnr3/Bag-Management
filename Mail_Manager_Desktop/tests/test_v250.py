@@ -58,32 +58,31 @@ class V250Tests(unittest.TestCase):
         self.assertEqual(self.db.latest_allowed(), VERSION)
         self.assertTrue(any(r['action'] == 'versions' for r in self.a.audit()))
 
-    def test_signup_temporary_id_approve(self):
+    def test_signup_is_active_user_at_once(self):
+        # v2.7.0: no temporary ID and no admin approval; the account works at once as a normal User.
         r = self.a.signup({'emp_id': 'emp77', 'name': 'New Clerk', 'password': 'mypass77'})
-        self.assertTrue(r['temp_id'].startswith('TMP') and len(r['temp_password']) == 8)
-        with self.assertRaisesRegex(PermissionError, 'Waiting for admin approval.*' + r['temp_id']): self.a.login({'emp_id': 'EMP77', 'password': 'mypass77'})
-        token, tmp = self.a.login({'emp_id': r['temp_id'], 'password': r['temp_password']})
+        self.assertEqual(r, {'emp_id': 'EMP77', 'role': 'user'})
+        token, u = self.a.login({'emp_id': 'EMP77', 'password': 'mypass77'})
         actor = self.a.session(token)
-        s1 = self.db.new_set({'date': '2031-01-01', 'name': 'T1'}, actor); s2 = self.db.new_set({'date': '2031-01-02', 'name': 'T2'}, actor)
-        s3 = self.db.new_set({'date': '2031-01-03', 'name': 'T3'}, actor)  # no Set limit until the decision
-        with self.assertRaises(ValueError): self.a.signup({'emp_id': 'EMP77', 'name': 'Again', 'password': 'xxxxxx'})
-        self.assertEqual(self.a.pending()[0]['sets'], 3)
-        out = self.a.decide(self.admin, {'emp_id': 'EMP77', 'decision': 'approve', 'role': 'user'})
-        self.assertEqual(out['movedSets'], 3)
-        self.assertIsNone(self.a.session(token)); self.assertIsNone(self.a.verify(r['temp_id'], r['temp_password']))
-        self.assertEqual({self.db.get(x['id'])['created_by'] for x in (s1, s2, s3)}, {'EMP77'})
-        self.a.login({'emp_id': 'EMP77', 'password': 'mypass77'})
-        with self.assertRaises(ValueError): self.a.decide(self.admin, {'emp_id': 'EMP77', 'decision': 'reject'})
+        self.assertEqual(actor['role'], 'user'); self.assertEqual(self.a.user('EMP77')['status'], 'active')
+        s1 = self.db.new_set({'date': '2031-01-01', 'name': 'T1'}, actor)
+        self.assertEqual(self.db.get(s1['id'])['created_by'], 'EMP77')
+        with self.assertRaisesRegex(ValueError, 'already has an account'): self.a.signup({'emp_id': 'EMP77', 'name': 'Again', 'password': 'xxxxxx'})
 
-    def test_signup_reject_and_reapply(self):
-        r = self.a.signup({'emp_id': 'E9', 'name': 'X', 'password': 'pass999'})
-        token, _ = self.a.login({'emp_id': r['temp_id'], 'password': r['temp_password']})
+    def test_old_pending_signup_is_activated_on_upgrade(self):
+        # A v2.5/v2.6 database with a waiting signup and its temporary ID that made a Set.
+        self.a._insert('E9', 'X', 'pass999', 'user', 'pending')
+        self.a._insert('TMP1234', 'Temporary - X', 'tmppass1', 'user', 'active', 'E9')
+        self.db.db.commit()
+        token, _ = self.a.login({'emp_id': 'TMP1234', 'password': 'tmppass1'})
         s = self.db.new_set({'date': '2031-02-01', 'name': 'T'}, self.a.session(token))
-        self.a.decide(self.admin, {'emp_id': 'E9', 'decision': 'reject'})
-        self.assertEqual(self.db.get(s['id'])['created_by'], 'ADM1')
-        with self.assertRaisesRegex(PermissionError, 'rejected'): self.a.login({'emp_id': 'E9', 'password': 'pass999'})
-        self.a.signup({'emp_id': 'E9', 'name': 'X', 'password': 'pass999b'})  # may apply again
-        self.assertEqual(self.a.user('E9')['status'], 'pending')
+        self.db.db.close()
+        self.db = Store(self.td.name); self.a = self.db.auth
+        self.assertEqual((self.a.user('E9')['status'], self.a.user('E9')['role']), ('active', 'user'))
+        self.assertIsNone(self.a.verify('TMP1234', 'tmppass1')); self.assertIsNone(self.a.session(token))
+        self.assertEqual(self.db.get(s['id'])['created_by'], 'E9')
+        self.a.login({'emp_id': 'E9', 'password': 'pass999'})
+        self.assertTrue(any(r['action'] == 'signup-activated' for r in self.a.audit()))
 
     def test_column_mapping_and_pdf_history(self):
         m = self.db.column_map()

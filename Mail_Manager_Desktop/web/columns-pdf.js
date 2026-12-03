@@ -120,7 +120,10 @@ window.ColumnsPDF = (() => {
       const dx1 = inline ? X[Math.min(spanStart, 10)] : X[2], dx2 = X[10];
       const det = r.detail ? wrap(r.detail, dx2 - dx1 - PAD * 2, 10) : [];
       const top = inline ? 0 : LEAD + 8;                                        // detail under the counts
-      const h = Math.max(fromL.length * LEAD + 8, top + Math.max(1, det.length) * LEAD + 8, 24);
+      // v2.7.0: the row is as tall as the longest of despatch office, destination office and details,
+      // so long office names no longer run into the next row.
+      const nameLines = Math.max(fromL.length, toL.length);
+      const h = Math.max(nameLines * LEAD + 8, top + Math.max(1, det.length) * LEAD + 8, 24);
       if (y - h < BOTTOM) newPage();
       box(X[0], y, X[1] - X[0], h); box(X[1], y, X[2] - X[1], h);
       fromL.forEach((l, i) => text(l, X[0] + PAD, y - 14 - i * LEAD, 10));

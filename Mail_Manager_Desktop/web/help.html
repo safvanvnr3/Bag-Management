@@ -14,7 +14,7 @@
 <h2>v2.5.0 മാറ്റങ്ങൾ</h2><ul>
 <li><strong>പഴയ versions തടഞ്ഞു:</strong> v2.5.0 ആദ്യം തുറക്കുമ്പോൾ data <code>mail-manager-v3.sqlite</code> എന്ന പുതിയ file-ലേക്ക് മാറ്റും (അതിനുമുമ്പ് recovery copy എടുക്കും). v2.4.0-ഉം അതിനുമുമ്പുള്ളവയും തുറന്നാൽ "This old version is blocked…" എന്ന് കാണിച്ച് നിൽക്കും; data-യിൽ തൊടാൻ കഴിയില്ല.</li>
 <li><strong>Admin → Allowed versions:</strong> v2.5.0 മുതലുള്ള versions-ന് tick. Tick മാറ്റിയ version തുറന്നാൽ "Update required" കാണിക്കും.</li>
-<li><strong>Sign up:</strong> Login സ്ക്രീനിൽ "New user? Sign up". Temporary ID-ഉം password-ഉം ഒരിക്കൽ മാത്രം കാണിക്കും — എഴുതി സൂക്ഷിക്കുക. Admin → Pending signups-ൽ Approve / Reject വരെ അത് ഉപയോഗിക്കാം. Approve ചെയ്താൽ സ്വന്തം Employee ID-യും password-ഉം; Temporary ID ഉണ്ടാക്കിയ Sets നിങ്ങളുടേതാകും.</li>
+<li><strong>Sign up:</strong> Login സ്ക്രീനിൽ "New user? Sign up". Sign up ചെയ്ത ഉടനെ സ്വന്തം Employee ID-യും password-ഉം ഉപയോഗിച്ച് normal User ആയി Log in ചെയ്യാം — Admin approval വേണ്ട, Temporary ID ഇല്ല. Admin power Admin → Users → Make Admin വഴി മാത്രം.</li>
 <li><strong>Section/RTN ML → Existing format / New format:</strong> New format = MAIL_LIST.xlsx പോലെ DUE MAILS (TB, MAIL BAG, B/O BAG, A/C BAG), UNUSUAL MAILS (PRCL BAG, PKT BAG, SPL BAG, T/C). ഓരോ bag type-ന്റെയും column Admin → New format columns-ൽ. MLs TB-ൽ "ML WITH ( n ) Bags". Column നിശ്ചയിക്കാത്ത bag type ഉണ്ടെങ്കിൽ PDF ഉണ്ടാകില്ല — സന്ദേശം കാണിക്കും.</li></ul>
 <h2>v2.4.0 മാറ്റങ്ങൾ</h2><ul>
 <li><strong>Default entries-ന്റെ ക്രമം:</strong> Section/RTN ML പേജിൽ Admin-ന് ഓരോ Default ML / Bag വരിയിലെയും ▲ ▼ ബട്ടണുകൾ അല്ലെങ്കിൽ ⠿ handle വലിച്ചിട്ട് ക്രമം മാറ്റാം. Save ചെയ്യാത്ത counts നഷ്ടപ്പെടില്ല. ഈ ക്രമം അടുത്ത Sets-ലും <strong>Mail List PDF-ലും</strong> (default entries ആദ്യം, പിന്നെ മറ്റുള്ളവ) പാലിക്കും.</li>

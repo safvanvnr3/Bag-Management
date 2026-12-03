@@ -55,10 +55,9 @@ NEW IN 2.5.0
   version is blocked..." and cannot read or change the data.
 - Admin > Allowed versions: tick / untick versions from 2.5.0 on. An
   unticked version shows "Update required" and names the version to use.
-- Sign up: anyone can sign up; a Temporary ID + password (shown once) works
-  until the admin approves or rejects (Admin > Pending signups, on this PC).
-  On approval the user logs in with their own ID and the Sets made with the
-  Temporary ID become theirs.
+- Sign up (v2.7.0): anyone can sign up and log in at once with their own
+  Employee ID as a normal User (no admin approval, no Temporary ID). Only an
+  admin can give Admin power (Admin > Users > Make Admin).
 - Section/RTN ML: Existing format / New format PDF. New format follows
   MAIL_LIST.xlsx (DUE MAILS / UNUSUAL MAILS, 8 fixed columns). Admin > New
   format columns sets each bag type's column. Sample:

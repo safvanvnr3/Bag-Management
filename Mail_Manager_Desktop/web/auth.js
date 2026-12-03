@@ -44,7 +44,7 @@ async function authBoot() {
   document.body.classList.toggle("is-admin", isAdmin());
   $("#authScreen").hidden = true;
   document.body.classList.remove("auth-required");
-  $("#userBox").innerHTML = `<span class="user-id">${esc(ME.emp_id)}</span><span class="user-name">${esc(ME.name)} · ${isAdmin() ? "Admin" : ME.name.startsWith("Temporary - ") ? "Temporary ID" : "User"}</span><button id="logoutBtn" class="small">Logout</button>`;
+  $("#userBox").innerHTML = `<span class="user-id">${esc(ME.emp_id)}</span><span class="user-name">${esc(ME.name)} · ${isAdmin() ? "Admin" : "User"}</span><button id="logoutBtn" class="small">Logout</button>`;
   $("#logoutBtn").onclick = () => run(async () => {
     if (staging || draining || printing || loading) throw Error("Wait for the current operation to finish.");
     if (typeof handoverDirty === "function" && handoverDirty() && !confirm("Unsaved Handover entries will be lost. Log out?")) return;
@@ -197,18 +197,18 @@ render = function () {
 };
 let adminTab = "users", auditFilter = "";
 async function renderAdmin() {
-  const [users, sets, log, pending, versions, colmap, aptOff] = await Promise.all([api("users"), api("admin-sets"), api("audit", { limit: 1000 }), api("pending-signups"), api("versions"), api("newformat-columns"), api("apt-routes")]);
+  const [users, sets, log, versions, colmap, aptOff] = await Promise.all([api("users"), api("admin-sets"), api("audit", { limit: 1000 }), api("versions"), api("newformat-columns"), api("apt-routes")]);
   if (page !== "admin") return;
-  const tabs = [["users", "Users"], ["pending", "Pending signups" + (pending.length ? " (" + pending.length + ")" : "")], ["sets", "All Sets"], ["audit", "Activity log"], ["versions", "Allowed versions"], ["columns", "New format columns"], ["apt", "APT offices"]];
+  const tabs = [["users", "Users"], ["sets", "All Sets"], ["audit", "Activity log"], ["versions", "Allowed versions"], ["columns", "New format columns"], ["apt", "APT offices"]];
   const userRows = users.map((u) => `<tr class="${u.disabled ? "muted" : ""}"><td><strong>${esc(u.emp_id)}</strong></td><td>${esc(u.name)}</td><td>${u.role === "admin" ? "Admin" : "User"}</td><td>${esc(userStatus(u))}</td><td class="admin-actions">${u.temp_of || u.status !== "active" ? "" : `<button class="small" data-u-rename="${esc(u.emp_id)}">Rename</button><button class="small" data-u-password="${esc(u.emp_id)}">Reset password</button>${u.emp_id === ME.emp_id ? "" : `<button class="small" data-u-toggle="${esc(u.emp_id)}" data-disabled="${u.disabled}">${u.disabled ? "Enable" : "Disable"}</button><button class="small" data-u-role="${esc(u.emp_id)}" data-role="${u.role}">${u.role === "admin" ? "Make User" : "Make Admin"}</button>`}`}</td></tr>`).join("");
   const setRows = sets.map((s) => `<tr><td>${esc(s.date)}</td><td>${esc(s.name)}</td><td>${esc(s.created_by || "— (shared)")}</td><td>${s.deleted ? "Deleted" : s.locked ? "Locked" : "Open"}</td><td>${s.loose + s.covered}</td></tr>`).join("");
   const logRows = log.filter((r) => !auditFilter || [r.at, r.emp_id, r.action, r.detail].join(" ").toLowerCase().includes(auditFilter.toLowerCase()))
     .map((r) => `<tr class="${r.action.startsWith("MASTER") ? "audit-master" : ""}"><td>${esc(r.at.replace("T", " "))}</td><td>${esc(r.emp_id)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`).join("");
   $("#view").innerHTML = `<div class="admin-tabs">${tabs.map(([k, l]) => `<button data-admin-tab="${k}" class="${adminTab === k ? "active" : ""}">${l}</button>`).join("")}</div>
 <section class="panel" ${adminTab === "users" ? "" : "hidden"}><div class="panel-top"><h2>Users</h2></div><div class="tablewrap"><table><thead><tr><th>Employee ID</th><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>${userRows}</tbody></table></div>
-<h3>Add user</h3><form id="addUserForm" class="entry-grid" autocomplete="off"><label>Employee ID<input id="nuEmp" maxlength="20" required autocapitalize="characters"></label><label>Name<input id="nuName" maxlength="60" required></label><label>Password<input id="nuPassword" type="password" maxlength="128" required></label><label>Role<select id="nuRole"><option value="user">User</option><option value="admin">Admin</option></select></label><button class="primary">+ Add user</button></form><p class="hint">Passwords are stored as secure hashes (PBKDF2). Sessions end after 12 hours or on Logout. Disabling a user ends their sessions.</p></section>
+<h3>Add user</h3><form id="addUserForm" class="entry-grid" autocomplete="off"><label>Employee ID<input id="nuEmp" maxlength="20" required autocapitalize="characters"></label><label>Name<input id="nuName" maxlength="60" required></label><label>Password<input id="nuPassword" type="password" maxlength="128" required></label><label>Role<select id="nuRole"><option value="user">User</option><option value="admin">Admin</option></select></label><button class="primary">+ Add user</button></form><p class="hint">Passwords are stored as secure hashes (PBKDF2). Sessions end after 12 hours or on Logout. Disabling a user ends their sessions. New signups start as active Users (no approval); use Make Admin to give admin power.</p></section>
 <section class="panel" ${adminTab === "sets" ? "" : "hidden"}><h2>All Sets (${sets.length})</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Set</th><th>Owner</th><th>Status</th><th>Bags</th></tr></thead><tbody>${setRows}</tbody></table></div></section>
-<section class="panel" ${adminTab === "audit" ? "" : "hidden"}><div class="panel-top"><h2>Activity log</h2><input id="auditFilter" placeholder="Filter by user, action, set…" value="${esc(auditFilter)}"></div><p class="hint">Latest 1,000 entries. Master data changes are highlighted.</p><div class="tablewrap"><table><thead><tr><th>When</th><th>Employee ID</th><th>Action</th><th>Detail</th></tr></thead><tbody>${logRows || '<tr><td colspan="4" class="empty">No entries.</td></tr>'}</tbody></table></div></section>${adminExtra(pending, versions, colmap)}${aptSection(aptOff)}`;
+<section class="panel" ${adminTab === "audit" ? "" : "hidden"}><div class="panel-top"><h2>Activity log</h2><input id="auditFilter" placeholder="Filter by user, action, set…" value="${esc(auditFilter)}"></div><p class="hint">Latest 1,000 entries. Master data changes are highlighted.</p><div class="tablewrap"><table><thead><tr><th>When</th><th>Employee ID</th><th>Action</th><th>Detail</th></tr></thead><tbody>${logRows || '<tr><td colspan="4" class="empty">No entries.</td></tr>'}</tbody></table></div></section>${adminExtra(versions, colmap)}${aptSection(aptOff)}`;
   $$("[data-admin-tab]").forEach((b) => (b.onclick = () => { adminTab = b.dataset.adminTab; renderAdmin(); }));
   bindAdminExtra(users);
   bindApt();
@@ -240,10 +240,10 @@ async function renderAdmin() {
   })));
 }
 
-// ---------- v2.5.0: Sign up with a temporary ID ----------
+// ---------- v2.7.0: Sign up — the account works at once as a normal User (no admin approval) ----------
 function showSignup() {
   const box = $("#authScreen");
-  box.innerHTML = `<form id="signupForm" class="auth-card" autocomplete="off"><div class="auth-brand">TIRUR RMS<small>MAIL MANAGER</small></div><h1>New user — Sign up</h1><p class="hint">After signing up you get a <strong>Temporary ID</strong> to work with until the admin approves or rejects your account.</p>
+  box.innerHTML = `<form id="signupForm" class="auth-card" autocomplete="off"><div class="auth-brand">TIRUR RMS<small>MAIL MANAGER</small></div><h1>New user — Sign up</h1><p class="hint">Your account works at once as a normal <strong>User</strong>. Only the admin can give Admin power.</p>
 <label>Employee ID<input id="suEmp" maxlength="20" required autocapitalize="characters" spellcheck="false"></label><label>Name<input id="suName" maxlength="60" required></label>
 <label>Password<input id="suPassword" type="password" maxlength="128" required></label><label>Confirm password<input id="suPassword2" type="password" maxlength="128" required></label>
 <p id="authError" class="error" role="alert" hidden></p><button class="primary">Sign up</button><button type="button" id="backToLogin" class="link-button">← Back to Log in</button></form>`;
@@ -257,50 +257,32 @@ function showSignup() {
     try {
       if ($("#suPassword").value !== $("#suPassword2").value) throw Error("The two passwords do not match.");
       const r = await api("signup", { emp_id: $("#suEmp").value.trim(), name: $("#suName").value.trim(), password: $("#suPassword").value });
-      box.innerHTML = `<div class="auth-card temp-card"><div class="auth-brand">TIRUR RMS<small>MAIL MANAGER</small></div><h1>Signup sent to admin</h1>
-<p>Until the admin approves <strong>${esc(r.emp_id)}</strong>, log in with this temporary ID. <strong>Write it down now — it is shown only once.</strong></p>
-<p lang="ml" class="hint">Admin approve ചെയ്യുന്നതുവരെ ഈ Temporary ID ഉപയോഗിക്കുക. ഇത് ഒരിക്കൽ മാത്രമേ കാണിക്കൂ — ഇപ്പോൾ എഴുതി സൂക്ഷിക്കുക.</p>
-<dl class="temp-credentials"><dt>Temporary ID</dt><dd id="tempId">${esc(r.temp_id)}</dd><dt>Temporary password</dt><dd id="tempPassword">${esc(r.temp_password)}</dd></dl>
-<p class="hint">After approval, log in with your own Employee ID and the password you chose. The temporary ID then stops, and Sets you made with it become yours.</p>
-<button class="primary" id="tempDone">I have written it down — Log in</button></div>`;
-      $("#tempDone").onclick = () => { showLogin(false); $("#authEmp").value = r.temp_id; $("#authPassword").focus(); };
+      box.innerHTML = `<div class="auth-card"><div class="auth-brand">TIRUR RMS<small>MAIL MANAGER</small></div><h1>Account created</h1>
+<p><strong>${esc(r.emp_id)}</strong> is ready as a User. Log in with your Employee ID and the password you chose.</p>
+<p lang="ml" class="hint">Account തയ്യാറായി. നിങ്ങളുടെ Employee ID-യും password-ഉം ഉപയോഗിച്ച് Log in ചെയ്യുക.</p>
+<button class="primary" id="signupDone">Log in</button></div>`;
+      $("#signupDone").onclick = () => { showLogin(false); $("#authEmp").value = r.emp_id; $("#authPassword").focus(); };
     } catch (x) {
       err.textContent = x.message; err.hidden = false; btn.disabled = false;
     }
   };
 }
 
-// ---------- v2.5.0: Admin tabs — Pending signups, Allowed versions, New format columns ----------
+// ---------- v2.5.0: Admin tabs — Allowed versions, New format columns ----------
 function userStatus(u) {
   if (u.temp_of) return u.disabled ? "Temporary (closed)" : "Temporary for " + u.temp_of;
-  return u.status === "pending" ? "Waiting approval" : u.status === "rejected" ? "Rejected" : u.disabled ? "Disabled" : "Active";
+  return u.status === "rejected" ? "Rejected" : u.disabled ? "Disabled" : "Active";
 }
-function adminExtra(pending, versions, colmap) {
-  const pend = pending.map((r) => `<tr><td><strong>${esc(r.emp_id)}</strong></td><td>${esc(r.name)}</td><td>${esc(String(r.created).replace("T", " "))}</td><td>${esc(r.temp_id)}</td><td>${r.sets}</td><td class="admin-actions"><select data-sd-role="${esc(r.emp_id)}" aria-label="Role"><option value="user">User</option><option value="admin">Admin</option></select><button class="small primary" data-sd-approve="${esc(r.emp_id)}">Approve</button><button class="small danger" data-sd-reject="${esc(r.emp_id)}">Reject</button></td></tr>`).join("");
+function adminExtra(versions, colmap) {
   const vers = Object.entries(versions.seen).sort((a, b) => b[0].localeCompare(a[0], "en", { numeric: true }))
     .map(([v, at]) => `<tr><td><strong>${esc(v)}</strong>${v === versions.current ? ' <span class="badge">this version</span>' : ""}</td><td>${esc(String(at).replace("T", " "))}</td><td><label class="check"><input type="checkbox" data-version="${esc(v)}" ${versions.blocked.includes(v) ? "" : "checked"} ${v === versions.current ? "disabled" : ""}> Allowed</label></td></tr>`).join("");
   const types = [...new Map(S.types.map((t) => [t.code.trim().toUpperCase(), t])).values()];
   const cols = colmap.columns, map = colmap.mapping;
   const colRows = types.map((t) => { const k = t.code.trim().toUpperCase(); return `<tr class="${map[k] ? "" : "unmapped"}"><td><strong>${esc(t.code)}</strong></td><td>${esc(t.label)}</td><td><select data-colmap="${esc(k)}"><option value="">— not set —</option>${cols.map((c) => `<option value="${c.key}" ${map[k] === c.key ? "selected" : ""}>${esc(c.label)} (${c.group === "due" ? "Due" : "Unusual"})</option>`).join("")}</select></td></tr>`; }).join("");
-  return `<section class="panel" ${adminTab === "pending" ? "" : "hidden"}><h2>Pending signups (${pending.length})</h2><p class="hint">Approve: the user logs in with their own Employee ID and password; the temporary ID stops and its Sets move to the user. Reject: the temporary ID stops and its Sets move to you.</p><div class="tablewrap"><table><thead><tr><th>Employee ID</th><th>Name</th><th>Signed up</th><th>Temporary ID</th><th>Sets</th><th></th></tr></thead><tbody>${pend || '<tr><td colspan="6" class="empty">No signups waiting.</td></tr>'}</tbody></table></div></section>
-<section class="panel" ${adminTab === "versions" ? "" : "hidden"}><h2>Allowed versions</h2><p class="hint">Versions opened on this computer. Untick a version to block it: it then shows "Update required" and asks for ${esc(versions.allowed[versions.allowed.length - 1] || versions.current)} instead. The version you are using cannot be blocked.</p><div class="tablewrap"><table><thead><tr><th>Version</th><th>Last opened</th><th></th></tr></thead><tbody>${vers}<tr class="muted"><td><strong>2.4.0 and older</strong></td><td>—</td><td>Always blocked (no login support)</td></tr></tbody></table></div><div class="actions"><button id="saveVersions" class="primary">Save allowed versions</button></div></section>
+  return `<section class="panel" ${adminTab === "versions" ? "" : "hidden"}><h2>Allowed versions</h2><p class="hint">Versions opened on this computer. Untick a version to block it: it then shows "Update required" and asks for ${esc(versions.allowed[versions.allowed.length - 1] || versions.current)} instead. The version you are using cannot be blocked.</p><div class="tablewrap"><table><thead><tr><th>Version</th><th>Last opened</th><th></th></tr></thead><tbody>${vers}<tr class="muted"><td><strong>2.4.0 and older</strong></td><td>—</td><td>Always blocked (no login support)</td></tr></tbody></table></div><div class="actions"><button id="saveVersions" class="primary">Save allowed versions</button></div></section>
 <section class="panel" ${adminTab === "columns" ? "" : "hidden"}><h2>New format columns</h2><p class="hint">Section/RTN ML → New format PDF. Choose the column for each bag type (all Sets and destinations). MLs always go in TB. A bag type without a column stops the New format PDF until it is set.</p><div class="tablewrap"><table><thead><tr><th>Bag type</th><th>Printed label</th><th>Column</th></tr></thead><tbody>${colRows}</tbody></table></div><div class="actions"><button id="saveColumns" class="primary">Save columns</button></div></section>`;
 }
 function bindAdminExtra(users) {
-  $$("[data-sd-approve]").forEach((b) => (b.onclick = () => run(async () => {
-    const id = b.dataset.sdApprove, role = $(`[data-sd-role="${id}"]`).value;
-    if (!confirm("Approve " + id + " as " + (role === "admin" ? "Admin" : "User") + "? The temporary ID stops now.")) return;
-    const r = await api("signup-decision", { emp_id: id, decision: "approve", role });
-    notice(id + " approved. " + r.movedSets + " Sets moved from the temporary ID.");
-    renderAdmin();
-  })));
-  $$("[data-sd-reject]").forEach((b) => (b.onclick = () => run(async () => {
-    const id = b.dataset.sdReject;
-    if (!confirm("Reject " + id + "? The temporary ID stops now; its Sets move to you.")) return;
-    await api("signup-decision", { emp_id: id, decision: "reject" });
-    notice(id + " rejected.");
-    renderAdmin();
-  })));
   if ($("#saveVersions")) $("#saveVersions").onclick = () => run(async () => {
     const blocked = $$("[data-version]").filter((c) => !c.checked).map((c) => c.dataset.version);
     await api("versions", { blocked });

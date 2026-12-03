@@ -56,6 +56,27 @@ class Auth:
                 db.execute("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'")
             if 'temp_of' not in cols:
                 db.execute("ALTER TABLE users ADD COLUMN temp_of TEXT NOT NULL DEFAULT ''")
+        self._activate_pending()
+
+    def _activate_pending(self):
+        """v2.7.0: no temporary IDs and no approval. Signups still waiting become normal Users;
+        their temporary IDs stop and Sets made with them move to the real Employee ID."""
+        with self.db:
+            for (eid,) in self.db.execute("SELECT emp_id FROM users WHERE status='pending'").fetchall():
+                self.db.execute("UPDATE users SET status='active',role='user',updated=? WHERE emp_id=?", (now(), eid))
+                temps = [r[0] for r in self.db.execute('SELECT emp_id FROM users WHERE temp_of=?', (eid,))]
+                moved = 0
+                for t in temps:
+                    self.db.execute("UPDATE users SET disabled=1,status='closed',updated=? WHERE emp_id=?", (now(), t))
+                    self.db.execute('DELETE FROM sessions WHERE emp_id=?', (t,))
+                    if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sets'").fetchone():
+                        moved += self.db.execute('UPDATE sets SET created_by=? WHERE created_by=?', (eid, t)).rowcount
+                self.log(eid, 'signup-activated', eid + ' active as User (v2.7.0, no approval); temporary ' +
+                         (', '.join(temps) or 'none') + ' closed; ' + str(moved) + ' Sets moved')
+            # Temporary IDs whose signup is gone (rejected earlier) also stop.
+            for (t,) in self.db.execute("SELECT emp_id FROM users WHERE temp_of<>'' AND disabled=0").fetchall():
+                self.db.execute("UPDATE users SET disabled=1,status='closed',updated=? WHERE emp_id=?", (now(), t))
+                self.db.execute('DELETE FROM sessions WHERE emp_id=?', (t,))
 
     # ---- users -------------------------------------------------------------------------
     def needs_setup(self):
@@ -145,9 +166,7 @@ class Auth:
             self.log(actor['emp_id'], 'user-' + op, eid + ('' if op == 'password' else ' ' + json.dumps({k: p[k] for k in ('name', 'role') if k in p})))
         return self.users()
 
-    # ---- v2.5.0 signup with temporary ID ----------------------------------------------------
-    TEMP_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-
+    # ---- v2.7.0 signup: the account is active at once as a normal User (no admin approval) ----
     def signup(self, p):
         eid, name, pw = emp_id(p.get('emp_id')), person(p.get('name')), password_ok(p.get('password'))
         with self.db:
@@ -156,57 +175,15 @@ class Auth:
                 raise ValueError('No admin exists yet. Use First Admin Setup.')
             old = self.user(eid)
             if old and old['status'] != 'rejected':
-                raise ValueError('Employee ID ' + eid + (' is waiting for approval.' if old['status'] == 'pending' else ' already has an account.'))
-            if self.db.execute("SELECT COUNT(*) FROM users WHERE status='pending'").fetchone()[0] >= 20:
-                raise ValueError('Too many signups are waiting. Ask the admin to approve or reject them first.')
-            if old:  # a rejected Employee ID may apply again
+                raise ValueError('Employee ID ' + eid + ' already has an account. Log in, or ask the admin to reset the password.')
+            today = now()[:10]
+            if self.db.execute("SELECT COUNT(*) FROM audit WHERE action='signup' AND at>=?", (today,)).fetchone()[0] >= 50:
+                raise ValueError('Too many signups today. Try again tomorrow or ask the admin to add you.')
+            if old:  # a previously rejected Employee ID may sign up again
                 self.db.execute('DELETE FROM users WHERE emp_id=?', (eid,))
-            self._insert(eid, name, pw, 'user', 'pending')
-            while True:
-                temp = 'TMP' + ''.join(secrets.choice('0123456789') for _ in range(4))
-                if not self.user(temp):
-                    break
-            temp_pw = ''.join(secrets.choice(self.TEMP_CHARS) for _ in range(8))
-            self._insert(temp, 'Temporary - ' + name, temp_pw, 'user', 'active', eid)
-            self.log(eid, 'signup', name + ' (temporary ID ' + temp + ')')
-        return {'emp_id': eid, 'temp_id': temp, 'temp_password': temp_pw}
-
-    def pending(self):
-        rows = [dict(r) for r in self.db.execute("SELECT emp_id,name,created FROM users WHERE status='pending' ORDER BY created")]
-        for r in rows:
-            t = self.db.execute('SELECT emp_id FROM users WHERE temp_of=? ORDER BY created DESC LIMIT 1', (r['emp_id'],)).fetchone()
-            r['temp_id'] = t[0] if t else ''
-            r['sets'] = self.db.execute('SELECT COUNT(*) FROM sets WHERE created_by=? AND deleted=0', (r['temp_id'],)).fetchone()[0] if t else 0
-        return rows
-
-    def decide(self, actor, p):
-        eid, decision = emp_id(p.get('emp_id')), p.get('decision')
-        if decision not in ('approve', 'reject'):
-            raise ValueError('Choose Approve or Reject.')
-        with self.db:
-            self.db.execute('BEGIN IMMEDIATE')
-            u = self.user(eid)
-            if not u or u['status'] != 'pending':
-                raise ValueError('This signup is no longer waiting for a decision.')
-            temps = [r[0] for r in self.db.execute('SELECT emp_id FROM users WHERE temp_of=?', (eid,))]
-            for t in temps:  # the temporary ID stops at once
-                self.db.execute("UPDATE users SET disabled=1,status='closed',updated=? WHERE emp_id=?", (now(), t))
-                self.db.execute('DELETE FROM sessions WHERE emp_id=?', (t,))
-            if decision == 'approve':
-                role = p.get('role', 'user')
-                if role not in ROLES:
-                    raise ValueError('Invalid role.')
-                self.db.execute("UPDATE users SET status='active',role=?,updated=? WHERE emp_id=?", (role, now(), eid))
-                owner = eid
-            else:
-                self.db.execute("UPDATE users SET status='rejected',updated=? WHERE emp_id=?", (now(), eid))
-                owner = actor['emp_id']
-            moved = 0
-            for t in temps:  # Sets made with the temporary ID move to the real ID (or the admin on reject)
-                moved += self.db.execute('UPDATE sets SET created_by=? WHERE created_by=?', (owner, t)).rowcount
-            self.log(actor['emp_id'], 'signup-' + decision, eid + (' as ' + p.get('role', 'user') if decision == 'approve' else '') +
-                     '; temporary ' + ', '.join(temps) + ' closed; ' + str(moved) + ' Sets to ' + owner)
-        return {'pending': self.pending(), 'users': self.users(), 'movedSets': moved}
+            self._insert(eid, name, pw, 'user', 'active')
+            self.log(eid, 'signup', name + ' (User, active)')
+        return {'emp_id': eid, 'role': 'user'}
 
     def _keep_admin(self, eid):
         n = self.db.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND disabled=0 AND emp_id<>?", (eid,)).fetchone()[0]
@@ -216,9 +193,6 @@ class Auth:
     # ---- sessions ----------------------------------------------------------------------
     def login(self, p):
         u = self.verify(p.get('emp_id', ''), p.get('password'))
-        if u and u.get('status') == 'pending':
-            temp = self.db.execute("SELECT emp_id FROM users WHERE temp_of=? AND disabled=0", (u['emp_id'],)).fetchone()
-            raise PermissionError('Waiting for admin approval. Until then log in with your Temporary ID' + (' ' + temp[0] if temp else '') + '.')
         if u and u.get('status') == 'rejected':
             raise PermissionError('Your signup was rejected by the admin.')
         if not u:

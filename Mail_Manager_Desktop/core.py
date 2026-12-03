@@ -13,7 +13,7 @@ HANDOVER_LAYOUT_VERSION='handover-v7'
 REGULAR_LAYOUT_VERSION='regular-mail-v2'
 MASTER_OPS=('masters','destination')
 # v2.5.0 Section/RTN ML "New format" (MAIL_LIST.xlsx): 8 fixed columns; bag types mapped by code.
-COLUMNS_LAYOUT_VERSION='handover-columns-v4'
+COLUMNS_LAYOUT_VERSION='handover-columns-v5'
 NEW_FORMAT_COLUMNS=[('TB','TB','due'),('MAIL','MAIL BAG','due'),('BO','B/O BAG','due'),('AC','A/C BAG','due'),
                     ('PRCL','PRCL BAG','unusual'),('PKT','PKT BAG','unusual'),('SPL','SPL BAG','unusual'),('TC','T/C','unusual')]
 DEFAULT_COLUMN_MAP={'AC TB':'TB','L':'MAIL','L/E':'MAIL','PL':'PRCL','PKT':'PKT','SPL':'SPL'}

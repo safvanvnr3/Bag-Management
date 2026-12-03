@@ -43,7 +43,7 @@ def main():
 def serve(folder,args,demo=False,lock=None,running=None,open_window=None):
     folder.mkdir(parents=True,exist_ok=True)
     store=Store(folder);token=secrets.token_urlsafe(30);prefix='/' if demo else '/'+token+'/';launcher_key=secrets.token_urlsafe(24)
-    ADMIN_ONLY={'users','audit','admin-sets','restore','verify-backup','recover','untrash','pending-signups','signup-decision','versions'}
+    ADMIN_ONLY={'users','audit','admin-sets','restore','verify-backup','recover','untrash','versions'}
     PUBLIC={'whoami','login','setup-admin','signup'}
     # v2.5.0: this version may have been blocked by the admin (Admin > Allowed versions).
     store.record_version(VERSION)
@@ -175,8 +175,6 @@ def serve(folder,args,demo=False,lock=None,running=None,open_window=None):
                 elif act=='audit':result=store.auth.audit(p.get('limit',500))
                 elif act=='admin-sets':result=store.list_sets()
                 elif act=='signup':result=store.auth.signup(p)
-                elif act=='pending-signups':result=store.auth.pending()
-                elif act=='signup-decision':result=store.auth.decide(who,p)
                 elif act=='versions':result=store.set_versions(who,p['blocked']) if 'blocked' in p else store.versions()
                 elif act=='dr-suggest':result=store.hide_dr_suggestion(p['hide']) if p.get('hide') else store.dr_suggestions()
                 elif act=='apt-routes':
