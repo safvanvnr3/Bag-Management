@@ -1,0 +1,16 @@
+MAIL MANAGER v2.7.0 — VERIFICATION REPORT (3 December 2026)
+Platform: Linux + real Chromium (Playwright). Windows runtime was NOT executed.
+- Python unittest: 117 pass (new: signup is an active User at once; waiting 2.5/2.6 signups are
+  activated on upgrade with temporary IDs closed and Sets moved; officeOrder admin-only, master
+  confirmation, same-office check, other MMS keep places, new Sets carry the order; customOffice add /
+  reuse / Master name reuse, Section/RTN bags + Quantity table + default bag entry, MMS refused,
+  carried to new Sets, kept through a Master data change, duplicates refused).
+- Node: columns_pdf 6/6 (new: long OFFICE OF DESPATCH / DESTINATION names do not overlap — this test
+  fails on v2.6.1 and passes on v2.7.0), csv_export 6/6, abstract_order, dr_pdf, pdf-excel,
+  scan_sort, sorter, sorter_pdf all pass.
+- Browser e2e_v270: 22/22 (signup -> log in at once as User, no Pending tab; Arrange office order
+  ▲ ▼ + master confirmation, Quantity table follows it; row / filled-cell colours; Section/RTN: typed
+  office not in Master data via Scan Bags and Quantity Table "+ Add office row"; MMS cannot use it;
+  New format PDF prints the long names in growing rows, layout handover-columns-v5; no page errors).
+- Earlier browser suites: e2e_handover 43/44, e2e_v240 15/15, e2e_v251 12/13 — the only failures are
+  their fixed "v2.5.x" version-label checks. e2e_v250 covers the removed Temporary ID flow (obsolete).
