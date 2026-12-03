@@ -22,7 +22,7 @@ function app() {
     download: (data, name, type) => { c.output = {data, name, type}; }
   };
   vm.createContext(c);
-  for (const name of ['officeName', 'typeName', 'routeName', 'activeBags', 'matchingRows', 'exportCSV', 'exportOfficeTotals']) {
+  for (const name of ['customOffices', 'allOffices', 'scopeOffices', 'officeName', 'typeName', 'routeName', 'activeBags', 'matchingRows', 'exportCSV', 'exportOfficeTotals']) {
     vm.runInContext(source.split('\n').find(line => line.startsWith('function ' + name + '(')), c);
   }
   // Exercise the actual Export CSV button binding, including its view dispatch.

@@ -31,7 +31,7 @@ function handoverMLDefaults(scope) {
   return list;
 }
 function handoverBagDefaults(scope) {
-  return (S.extras?.defaultBags || []).filter((d) => d.scope === scope && S.offices.some((o) => o.id === d.office));
+  return (S.extras?.defaultBags || []).filter((d) => d.scope === scope && allOffices().some((o) => o.id === d.office));
 }
 const handoverBagMatch = (scope, d) => (b) => b.scope === scope && b.office === d.office && b.type === d.type && b.closed === d.closed;
 function handoverSavedML(scope, d) {
@@ -353,7 +353,7 @@ function handoverDefaultMLModal() {
 function handoverDefaultBagModal() {
   modal(
     "Add Default Bag Entry",
-    `<form id="defaultBagForm" class="form">${fromList()}${officeList()}<label>From<input id="defaultBagFrom" list="fromList" value="${esc(S.types[0]?.closed || S.dispatch)}" maxlength="70" required></label><label>To (office)<input id="defaultBagTo" list="officeList" placeholder="Select an office" required></label><label>Bag Type<select id="defaultBagType">${options(S.types, S.types[0]?.id, "code")}</select></label><p class="hint">Only From, To and Bag Type are kept for the next sets. Bag numbers, counts and notes are entered each set.</p><div class="actions"><button class="primary">Add Default Bag Entry</button></div></form>`,
+    `<form id="defaultBagForm" class="form">${fromList()}${officeList()}<label>From<input id="defaultBagFrom" list="fromList" value="${esc(S.types[0]?.closed || S.dispatch)}" maxlength="70" required></label><label>To (office)<input id="defaultBagTo" list="officeList" placeholder="Select or type an office" required></label><label>Bag Type<select id="defaultBagType">${options(S.types, S.types[0]?.id, "code")}</select></label><p class="hint">Only From, To and Bag Type are kept for the next sets. Bag numbers, counts and notes are entered each set.</p><div class="actions"><button class="primary">Add Default Bag Entry</button></div></form>`,
   );
   $("#defaultBagType").onchange = () => {
     const t = S.types.find((t) => t.id === $("#defaultBagType").value);
@@ -362,8 +362,8 @@ function handoverDefaultBagModal() {
   $("#defaultBagForm").onsubmit = (e) => {
     e.preventDefault();
     run(async () => {
-      const office = resolveOffice($("#defaultBagTo").value);
-      if (!office) throw Error("Choose the To office from the list. New offices can be added in Settings.");
+      const office = await ensureOffice($("#defaultBagTo").value);
+      if (!office) throw Error("Type or choose the To office.");
       await change("handoverDefault", { operation: "add", kind: "bag", scope: handoverDest, closed: $("#defaultBagFrom").value.trim(), office, type: $("#defaultBagType").value });
       closeModal();
       renderHandover();

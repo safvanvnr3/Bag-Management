@@ -7,7 +7,7 @@ import dr_store
 import base64, copy, datetime as dt, hashlib, json, re, sqlite3, uuid, zlib
 from pathlib import Path
 
-VERSION='2.6.1'
+VERSION='2.7.0'
 PDF_LAYOUT_VERSION='mail-list-v4'
 HANDOVER_LAYOUT_VERSION='handover-v7'
 REGULAR_LAYOUT_VERSION='regular-mail-v2'
@@ -238,6 +238,16 @@ class Store:
         for alias,oid in s.get('aliases',{}).items():
             text(alias,'Office alias',150)
             if oid not in ids['offices']:raise ValueError('Office alias target missing.')
+        # v2.7.0: offices that are not in Master data, for Section/RTN/Office pages only (not MMS).
+        custom=s.get('extras',{}).get('customOffices',[]) if isinstance(s.get('extras',{}),dict) else []
+        if not isinstance(custom,list) or len(custom)>2000:raise ValueError('Invalid Section/RTN offices.')
+        ids['custom']=set();cnames=set()
+        for o in custom:
+            if not isinstance(o,dict):raise ValueError('Invalid Section/RTN office.')
+            i=identifier(o.get('id'));n=text(o.get('name'),'Office name',70).upper()
+            if i in ids['offices'] or i in ids['custom'] or n in cnames:raise ValueError('Duplicate Section/RTN office.')
+            ids['custom'].add(i);cnames.add(n)
+        handover_offices=ids['offices']|ids['custom']
         used=set();record_ids=set()
         if len(s['bags'])>50000 or len(s['mls'])>10000:raise ValueError('This set exceeds the supported record limit.')
         for b in s['bags']:
@@ -245,7 +255,7 @@ class Store:
             if b['id'] in record_ids:raise ValueError('Duplicate bag record ID.')
             record_ids.add(b['id'])
             if b['scope']!='mms' and b['scope'] not in dest:raise ValueError('Destination not found.')
-            if b['office'] not in ids['offices'] or b['type'] not in ids['types']:raise ValueError('Choose a destination office and bag type.')
+            if b['office'] not in (ids['offices'] if b['scope']=='mms' else handover_offices) or b['type'] not in ids['types']:raise ValueError('Choose a destination office and bag type.')
             text(b['closed'],'From office');count(b['qty'],1)
             if b.get('number'):
                 n=text(b['number'],'Bag number')
@@ -289,13 +299,13 @@ class Store:
         keys=set()
         for row in ex.get('defaultBags',[]):
             identifier(row['id']);text(row['closed'],'Default bag From')
-            if row['scope'] not in dest or row['office'] not in ids['offices'] or row['type'] not in ids['types'] or row['id'] in seen:raise ValueError('Invalid default bag entry.')
+            if row['scope'] not in dest or row['office'] not in handover_offices or row['type'] not in ids['types'] or row['id'] in seen:raise ValueError('Invalid default bag entry.')
             k=(row['scope'],row['office'],row['type'],row['closed'].upper())
             if k in keys:raise ValueError('Duplicate default bag entry.')
             seen.add(row['id']);keys.add(k)
         keys=set()
         for row in ex.get('bagNotes',[]):
-            if row['scope'] not in dest or row['office'] not in ids['offices'] or row['type'] not in ids['types']:raise ValueError('Invalid bag note.')
+            if row['scope'] not in dest or row['office'] not in handover_offices or row['type'] not in ids['types']:raise ValueError('Invalid bag note.')
             text(row['closed'],'Bag note From');text(row['note'],'Bag note',120)
             k=(row['scope'],row['office'],row['type'],row['closed'])
             if k in keys:raise ValueError('Duplicate bag note.')
@@ -332,7 +342,7 @@ class Store:
         source=self.get(p['source']) if p.get('source') else self.seed
         s={'created_by':actor['emp_id'] if actor else str(p.get('created_by') or ''),'id':uid(),'date':date(p.get('date',duty_date())),'name':text(p.get('name','SET 2B'),'Set name',35),'dispatch':source.get('dispatch','Tirur RMS L2U'),**self.config(source),'bags':[],'mls':[],'batches':[],'notes':{},'coveringNotes':{},'rev':0,'locked':0,'deleted':0,'created':now()}
         old=s.get('extras',{})
-        s['extras']={k:copy.deepcopy(old[k]) for k in ('templates','defaultMLs','defaultBags','destinationGroups','drDefaults') if k in old}
+        s['extras']={k:copy.deepcopy(old[k]) for k in ('templates','defaultMLs','defaultBags','destinationGroups','drDefaults','customOffices') if k in old}
         s['extras']['dr']=dr_store.new_set_dr(old,s['date'],s['name'])  # v2.6.0: default reports, dated for this Set
         with self.db:
             self.write(s);self.setting('active',s['id'])
@@ -438,6 +448,19 @@ class Store:
     def check_owner(self,s,actor):
         if not self.can_edit(s,actor):
             raise PermissionError('Read only: this Set belongs to '+(s.get('created_by') or 'another user')+'. Only its owner or an admin can change it.')
+    def custom_office(self,s,p):
+        """v2.7.0: an office that is not in Master data, for Section/RTN/Office pages of this Set (and the next
+        Sets) only. Master data, MMS lists and the Quantity table of MMS do not change. A name already in Master
+        data or already added returns that office."""
+        name=re.sub(r'\s+',' ',text(p.get('name'),'Office name',70)).strip()
+        for o in s['offices']:
+            if o['name'].upper()==name.upper():return {'office':o['id'],'created':False}
+        rows=s.setdefault('extras',{}).setdefault('customOffices',[])
+        for o in rows:
+            if o['name'].upper()==name.upper():return {'office':o['id'],'created':False}
+        if len(rows)>=2000:raise ValueError('Too many Section/RTN offices in this Set.')
+        o={'id':'x-'+uid()[:16],'name':name};rows.append(o)
+        return {'office':o['id'],'created':True}
     def check_master(self,p,actor,label):
         if actor is None:return
         c=p.get('confirm') or {}
@@ -536,6 +559,7 @@ class Store:
             if not p.get('remove'):s['mls'].append({'id':rid or uid(),**{k:p[k] for k in ('scope','from_office','to_office','mls','bags')}})
         elif op=='extras':
             s['extras']=copy.deepcopy(p['extras'])
+        elif op=='customOffice':result=self.custom_office(s,p)
         elif op=='handoverDefault':result=self.handover_default(s,p)
         elif op=='handoverSave':result=self.handover_save(s,p)
         elif op=='dr':s.setdefault('extras',{})['dr']=copy.deepcopy(p['dr'])
@@ -600,7 +624,7 @@ class Store:
             updated=self.config(p['config']);updated['extras']=s.get('extras',{})
             missing=set(s['destinations'])-set(updated['destinations'])
             if missing:raise ValueError('Use Add or Edit Destination to delete destinations safely.')
-            ex=copy.deepcopy(updated['extras']);oids={o['id'] for o in updated['offices']};tids={t['id'] for t in updated['types']}
+            ex=copy.deepcopy(updated['extras']);oids={o['id'] for o in updated['offices']}|{o['id'] for o in ex.get('customOffices',[])};tids={t['id'] for t in updated['types']}
             for name_ in ('defaultBags','bagNotes'):
                 if name_ in ex:ex[name_]=[r for r in ex[name_] if r['office'] in oids and r['type'] in tids]
             updated['extras']=ex
@@ -654,7 +678,7 @@ class Store:
             rows=ex.setdefault('defaultBags',[])
             if action=='add':
                 row={'id':uid(),'scope':scope,'closed':text(p.get('closed'),'From office'),'office':p.get('office'),'type':p.get('type')}
-                if row['office'] not in {o['id'] for o in s['offices']}:raise ValueError('Choose the To office from the office list.')
+                if row['office'] not in {o['id'] for o in s['offices']}|{o['id'] for o in s.get('extras',{}).get('customOffices',[])}:raise ValueError('Choose the To office from the office list.')
                 if row['type'] not in {t['id'] for t in s['types']}:raise ValueError('Choose a bag type.')
                 if any(r['scope']==scope and r['office']==row['office'] and r['type']==row['type'] and r['closed'].upper()==row['closed'].upper() for r in rows):raise ValueError('This default bag entry already exists for the destination.')
                 rows.append(row);return {'default':row['id']}
@@ -708,7 +732,7 @@ class Store:
                 rid=old[0]['id'] if old else uid()
                 s['mls'].append({'id':rid,'scope':scope,'from_office':frm,'to_office':to,'mls':mls,'bags':bags or 0})
                 if note:ex['mlNotes'].append({'id':rid,'note':note})
-        offices={o['id'] for o in s['offices']};types={t['id'] for t in s['types']}
+        offices={o['id'] for o in s['offices']}|{o['id'] for o in s.get('extras',{}).get('customOffices',[])};types={t['id'] for t in s['types']}
         planned=[]
         for r in bag_rows:
             closed=text(r.get('closed'),'Bag From office');office=r.get('office');tid=r.get('type')

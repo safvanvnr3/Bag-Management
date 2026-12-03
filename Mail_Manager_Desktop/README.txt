@@ -1,3 +1,17 @@
+TIRUR RMS MAIL MANAGER 2.7.0 — WINDOWS OFFLINE
+
+NEW IN 2.7.0
+- Section/RTN ML: destination offices that are not in Master data can be typed in
+  Scan Bags, the Quantity Table (+ Add office row), Upload List (+ Add offices not
+  in Master data), Default Bag Entry and ML entries. They are kept with the Set
+  (extras.customOffices) for Section/RTN pages only; Master data and MMS do not change.
+- New format ML PDF: rows grow with long OFFICE OF DESPATCH / DESTINATION names
+  (no overlapping lines). Layout handover-columns-v5: regenerate New format PDFs.
+- Sign up: no Temporary ID and no admin approval; a new account is an active User
+  at once. Signups still waiting from 2.5/2.6 become Users on first start.
+- Quantity table: the row being entered and the filled cells have their own colours.
+- Admin: Settings > Arrange office order (per MMS, master data confirmation).
+
 TIRUR RMS MAIL MANAGER 2.6.1 — WINDOWS OFFLINE
 
 NEW IN 2.6.1

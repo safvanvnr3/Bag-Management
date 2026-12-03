@@ -1,0 +1,19 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.7.0 (based on v2.6.1)
+1. Section/RTN ML: offices not in Master data
+   - New op customOffice {name}: adds {id:'x-...', name} to extras.customOffices of the Set (a name already
+     in Master data or already added returns that office). Carried to new Sets.
+   - Validation: Section/RTN bags, default bag entries and bag notes may use these offices; MMS bags may not.
+   - UI: Scan Bags / Correct record / Default Bag Entry ask once and add the typed office; Quantity Table has
+     "+ Add office row" and an "Offices not in Master data" list; Upload List review has
+     "+ Add offices not in Master data". ML From / To were already free text (hint added).
+   - Section/RTN PDFs (existing and New format) print these office names.
+2. New format ML PDF: row height = longest of despatch name, destination name and details
+   (destination lines were not counted before and ran into the next row). Layout handover-columns-v5.
+3. Sign up: active User at once; no Temporary ID, no approval, Admin > Pending signups removed.
+   Upgrade: waiting signups become Users, their temporary IDs are closed and their Sets move to the real
+   Employee ID (Activity log: signup-activated). Limit: 50 signups per day.
+4. Quantity table: focused row yellow, focused cell outlined, cells with a quantity green (all themes).
+5. Admin: Settings > "Arrange office order": per MMS, up / down / drag, one Save with master data
+   confirmation (op officeOrder, admin only; the server checks the list is the same offices).
+   MMS PDFs, Quantity table and office totals follow the order; new Sets carry it.
+- No new .exe; same ZIP + Start_Mail_Manager.cmd; existing data kept.

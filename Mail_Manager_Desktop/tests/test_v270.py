@@ -56,5 +56,55 @@ class OfficeOrderTests(unittest.TestCase):
             self.order(ids, rid='no-such-route')
 
 
+
+class CustomOfficeTests(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.store = Store(self.t.name); self.s = self.store.get()
+        self.scope = next(iter(self.s['destinations'])); self.type = self.s['types'][0]['id']
+
+    def tearDown(self):
+        self.store.db.close(); self.t.cleanup()
+
+    def mutate(self, op, **kw):
+        r = self.store.mutate({'op': op, 'id': self.s['id'], 'rev': self.s['rev'], **kw}); self.s = r['state']; return r
+
+    def test_add_office_not_in_master_for_section_bags_only(self):
+        n_master = len(self.s['offices'])
+        r = self.mutate('customOffice', name='  Kozhikode   Speed Post Hub ')
+        self.assertTrue(r['created']); oid = r['office']
+        self.assertEqual(self.s['extras']['customOffices'], [{'id': oid, 'name': 'Kozhikode Speed Post Hub'}])
+        self.assertEqual(len(self.s['offices']), n_master)  # Master data unchanged
+        # same name again (any case) returns the same office; a Master name returns the Master office
+        self.assertEqual(self.mutate('customOffice', name='KOZHIKODE SPEED POST HUB')['office'], oid)
+        m = self.s['offices'][0]
+        self.assertEqual(self.mutate('customOffice', name=m['name'].lower()), {'state': self.s, 'office': m['id'], 'created': False})
+        # Section/RTN: scanned bag and quantity table rows with the new office
+        self.mutate('add', rows=[{'scope': self.scope, 'office': oid, 'type': self.type, 'closed': 'Tirur RMS', 'number': 'ABC1234567890', 'qty': 1}])
+        self.mutate('table', scope=self.scope, closed='Tirur RMS', replace=False, cells=[{'office': oid, 'type': self.type, 'qty': 4}])
+        self.assertEqual(sum(b['qty'] for b in self.s['bags'] if b['office'] == oid), 5)
+        # MMS bags cannot use it
+        with self.assertRaisesRegex(ValueError, 'Choose a destination office'):
+            self.mutate('add', rows=[{'scope': 'mms', 'office': oid, 'type': self.type, 'closed': 'Tirur RMS', 'number': 'ABC1234567891', 'qty': 1}])
+        # next Set keeps it (suggestions and default bag entries)
+        nxt = self.store.new_set({'source': self.s['id'], 'date': '2031-04-01', 'name': 'NEXT'})
+        self.assertEqual(nxt['extras']['customOffices'], self.s['extras']['customOffices'])
+
+    def test_default_bag_entry_and_masters_change_keep_custom_office(self):
+        oid = self.mutate('customOffice', name='Feroke SO')['office']
+        self.mutate('handoverDefault', operation='add', kind='bag', scope=self.scope, closed='Tirur RMS', office=oid, type=self.type)
+        self.assertTrue(any(d['office'] == oid for d in self.s['extras']['defaultBags']))
+        cfg = {k: self.s[k] for k in ('routes', 'offices', 'types', 'destinations', 'aliases')}
+        self.mutate('masters', config=cfg)
+        self.assertTrue(any(d['office'] == oid for d in self.s['extras']['defaultBags']))
+
+    def test_invalid_custom_offices_are_refused(self):
+        with self.assertRaises(ValueError): self.mutate('customOffice', name='')
+        with self.assertRaises(ValueError): self.mutate('customOffice', name='x' * 71)
+        ex = dict(self.s.get('extras', {})); ex['customOffices'] = [{'id': 'x-1', 'name': 'A'}, {'id': 'x-2', 'name': 'a'}]
+        with self.assertRaisesRegex(ValueError, 'Duplicate'): self.mutate('extras', extras=ex)
+        ex['customOffices'] = [{'id': self.s['offices'][0]['id'], 'name': 'Z'}]
+        with self.assertRaisesRegex(ValueError, 'Duplicate'): self.mutate('extras', extras=ex)
+
+
 if __name__ == '__main__':
     unittest.main()
