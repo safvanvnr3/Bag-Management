@@ -7,7 +7,7 @@ import dr_store
 import base64, copy, datetime as dt, hashlib, json, re, sqlite3, uuid, zlib
 from pathlib import Path
 
-VERSION='2.7.0'
+VERSION='2.7.1'
 PDF_LAYOUT_VERSION='mail-list-v4'
 HANDOVER_LAYOUT_VERSION='handover-v7'
 REGULAR_LAYOUT_VERSION='regular-mail-v2'
@@ -130,12 +130,12 @@ class Store:
         if value is not None:self.db.execute('INSERT OR REPLACE INTO settings VALUES(?,?)',(key,str(value)));return
         r=self.db.execute('SELECT value FROM settings WHERE key=?',(key,)).fetchone();return r[0] if r else None
     def theme(self,value=None):
-        choices=('current','heritage','dark','postal')
+        choices=('clay','current','heritage','dark','postal')
         if value is not None:
             if value not in choices:raise ValueError('Invalid colour theme.')
             with self.db:self.setting('ui-theme',value)
         saved=self.setting('ui-theme')
-        return saved if saved in choices else 'current'
+        return saved if saved in choices else 'clay'  # v2.7.1: Clay is the default look
     def queue_action(self,p):
         action=p.get('operation','list')
         if action=='list':return [json.loads(r[0]) for r in self.db.execute("SELECT value FROM settings WHERE key LIKE 'scan:%'") if json.loads(r[0])['status']!='done']

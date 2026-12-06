@@ -1,0 +1,7 @@
+MAIL MANAGER v2.7.1 — VERIFICATION REPORT (6 December 2026)
+Platform: Linux + real Chromium (Playwright). Windows runtime was NOT executed.
+- Python unittest: 117 pass. HTTP smoke: pass.
+- Browser shots_clay: 7/7 (Clay is the default; cream canvas and near-black 12px primary button; stat cards
+  pink / teal / lavender / peach; Clay first and selected in Appearance; switching to Green & Gold works
+  and is remembered; back to Clay; no page errors).
+- Browser e2e_v270: 22/22 with the Clay theme active.

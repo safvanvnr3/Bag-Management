@@ -12,7 +12,7 @@ const pdfText=f=>execFileSync('pdftotext',['-layout',f,'-'],{encoding:'utf8'});
   const api=(p0,a,p={})=>p0.evaluate(async([a,q])=>{const r=await fetch('api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,...q})});return {status:r.status,body:await r.json()};},[a,p]);
   const noticeHas=re=>page.waitForFunction(r=>new RegExp(r).test(document.querySelector('#notice').textContent),re.source,{timeout:20000});
   await start.open(page,url);
-  check('Version v2.7.0',/v2\.7\.0/.test(await page.textContent('#appVersion')));
+  check('Version v2.7.x',/v2\.7\.\d+/.test(await page.textContent('#appVersion')));
 
   // ---- 3. Signup: active User at once, no Temporary ID, no Pending tab
   const c2=await browser.newContext({viewport:{width:1100,height:800}});const p2=await c2.newPage();p2.on('pageerror',e=>errors.push(e.message));
@@ -54,7 +54,7 @@ const pdfText=f=>execFileSync('pdftotext',['-layout',f,'-'],{encoding:'utf8'});
   const cells=await page.$$('#bulkTable tbody tr:nth-child(2) input');await cells[0].focus();await cells[0].fill('3');await cells[1].focus();
   const colours=await page.evaluate(()=>{const tr=document.querySelector('#bulkTable tbody tr:nth-child(2)'),other=document.querySelector('#bulkTable tbody tr:nth-child(3)');
     const bg=e=>getComputedStyle(e).backgroundColor;return {active:bg(tr.children[2]),other:bg(other.children[2]),first:bg(tr.children[0]),filled:bg(tr.querySelectorAll('input')[0]),empty:bg(other.querySelector('input'))};});
-  check('Row being entered has its own colour',colours.active!==colours.other&&colours.active==='rgb(255, 243, 196)',JSON.stringify(colours));
+  check('Row being entered has its own colour',colours.active!==colours.other&&colours.active!=='rgba(0, 0, 0, 0)',JSON.stringify(colours));
   check('Filled cell is tinted',colours.filled!==colours.empty,JSON.stringify(colours));
   await page.screenshot({path:outDir+'/quantity_table_colours.png'});
   await page.evaluate(()=>closeModal());

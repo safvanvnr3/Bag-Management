@@ -1,0 +1,80 @@
+/* v2.7.1 "Clay" theme, following the Clay DESIGN.md from getdesign.md (see DESIGN.md in the app folder):
+   cream canvas #fffaf0, near-black primary buttons, Inter-style type at weight 500-600 with negative
+   letter-spacing, 12px buttons and inputs, 16px cards, 24px colour cards, pill tabs and badges, no heavy
+   shadows, and saturated single-colour cards (pink, teal, lavender, peach, ochre) that never repeat
+   twice in a row. Screen only: PDFs and printing are unchanged. */
+.preview-clay{--preview-bg:#fffaf0;--preview-card:#f5f0e0;--preview-sidebar:#1a3a3a;--preview-accent:#ff4d8b;--preview-line:#e5e0d0}
+@media screen{
+:root[data-theme=clay]{color-scheme:light;
+ --clay-ink:#0a0a0a;--clay-body:#3a3a3a;--clay-muted:#6a6a6a;--clay-canvas:#fffaf0;--clay-soft:#faf5e8;--clay-card:#f5f0e0;--clay-strong:#ebe6d6;
+ --clay-pink:#ff4d8b;--clay-teal:#1a3a3a;--clay-lavender:#b8a4ed;--clay-peach:#ffb084;--clay-ochre:#e8b94a;--clay-mint:#a4d4c5;--clay-coral:#ff6b5a;
+ --clay-font:'Inter','Segoe UI',Arial,sans-serif;
+ --ink:#0a0a0a;--green:#0a0a0a;--paper:#fffaf0;--line:#e5e0d0;--gold:#ff4d8b;
+ --theme-text:#1a1a1a;--theme-muted:#6a6a6a;--theme-surface:#fffefa;--theme-border:#e5e0d0;--theme-border-strong:#cfc8b6;
+ --theme-accent:#0a0a0a;--theme-soft:#f5f0e0;--theme-focus:#1a3a3a;--theme-heading:#0a0a0a;--theme-input:#fffaf0;--theme-placeholder:#8a8a8a;
+ --theme-sidebar:#1a3a3a;--theme-side-text:#ffffff;--theme-side-muted:#a4d4c5;--theme-side-active:#ffffff1c;
+ --theme-primary:#0a0a0a;--theme-on-primary:#ffffff;--theme-primary-hover:#1f1f1f;--theme-hover:#faf5e8;--theme-thead:#f5f0e0;
+ --theme-counter:#b8a4ed;--theme-counter-text:#0a0a0a;
+ --theme-positive:#1a3a3a;--theme-positive-bg:#e2f2ec;--theme-positive-border:#a4d4c5;
+ --theme-warning:#5c3d00;--theme-warning-bg:#fbefcf;--theme-warning-border:#e8b94a;
+ --theme-danger:#a3261b;--theme-danger-bg:#ffe8e3;--theme-danger-border:#ff6b5a;
+ --theme-shadow:none;--theme-overlay:#0a1a1ab3;--theme-switch-off:#c9c3b3;--theme-switch-knob:#ffffff;--theme-heading-font:'Inter','Segoe UI',Arial,sans-serif;
+ --qty-row:#fbefcf;--qty-row-first:#f6dd95;--qty-cell:#fffaf0;--qty-cell-border:#0a0a0a;--qty-filled:#e2f2ec;--qty-filled-text:#1a3a3a}
+html[data-theme=clay]{
+ body{font-family:var(--clay-font);color:var(--clay-body);background:var(--clay-canvas)}
+ h1,h2,h3,.heading-button{font-family:var(--clay-font);color:var(--clay-ink);font-weight:500}
+ h1{letter-spacing:-1px}h2{letter-spacing:-.5px}h3{letter-spacing:-.3px}
+ .workspace-kicker{color:var(--clay-pink)}
+ /* sidebar: deep teal with a pink marker on the active page */
+ aside{background:var(--clay-teal)}
+ nav button{border-radius:12px}nav button.active{background:#ffffff1c;color:#fff;box-shadow:inset 3px 0 var(--clay-pink)}
+ .dot{background:var(--clay-mint);box-shadow:0 0 0 3px #a4d4c533}
+ /* buttons: 12px, near-black primary, cream secondary with hairline */
+ button{border-radius:12px;font-family:var(--clay-font);font-weight:600;background:var(--clay-canvas);color:var(--clay-ink);border-color:var(--theme-border-strong)}
+ button:hover{background:var(--clay-card)}
+ button.primary{background:var(--clay-ink);border-color:var(--clay-ink);color:#fff;box-shadow:none}
+ button.primary:hover{background:#1f1f1f}
+ button.danger{color:var(--theme-danger);border-color:var(--theme-danger-border);background:var(--clay-canvas)}
+ button:disabled{opacity:.4}
+ /* inputs: canvas fill, hairline, 12px; focus thickens to ink */
+ input,select,textarea{border-radius:12px;background:var(--clay-canvas);border-color:var(--theme-border-strong);color:var(--clay-ink)}
+ input:focus,select:focus,textarea:focus{border-color:var(--clay-ink);outline:1px solid var(--clay-ink);outline-offset:0}
+ /* surfaces: flat cards, 16px; dialogs 24px */
+ .panel,.card{border-radius:16px;box-shadow:none;border-color:var(--theme-border);background:var(--theme-surface)}
+ .dialog{border-radius:24px;box-shadow:0 20px 60px #0a1a1a33;background:var(--clay-canvas)}
+ .tablewrap{border-radius:12px}thead th{background:var(--clay-card);color:var(--clay-ink)}
+ tbody tr:hover td{background:var(--clay-soft)}
+ /* pills: tabs, badges, chips */
+ .badge,.backup-badge,.pdf-state,.set-chip,.selected-counter,.scan-counter{border-radius:9999px}
+ .tabs button,.admin-tabs button{border-radius:9999px;background:transparent;border-color:transparent;color:var(--clay-muted);padding:8px 16px}
+ .tabs button.active,.tabs .active,.admin-tabs button.active{background:var(--clay-card);border-color:var(--clay-card);color:var(--clay-ink)}
+ .entry-tabs button.active{border-color:var(--clay-pink);color:var(--clay-ink)}
+ #notice,.warning{border-radius:12px}.error{border-radius:12px}
+ /* saturated single-colour cards: pink, teal, lavender, peach, ochre — never the same colour twice in a row */
+ #stats{background:transparent;border:0;box-shadow:none;padding:0;gap:14px}
+ #stats .stat,.statrow .stat{border:0;border-radius:24px;box-shadow:none;padding:20px 64px 20px 22px}
+ #stats .stat+.stat{border-left:0}
+ #stats .stat:nth-child(5n+1),.statrow .stat:nth-child(5n+1){background:var(--clay-pink);color:#fff}
+ #stats .stat:nth-child(5n+2),.statrow .stat:nth-child(5n+2){background:var(--clay-teal);color:#fff}
+ #stats .stat:nth-child(5n+3),.statrow .stat:nth-child(5n+3){background:var(--clay-lavender);color:var(--clay-ink)}
+ #stats .stat:nth-child(5n+4),.statrow .stat:nth-child(5n+4){background:var(--clay-peach);color:var(--clay-ink)}
+ #stats .stat:nth-child(5n+5),.statrow .stat:nth-child(5n+5){background:var(--clay-ochre);color:var(--clay-ink)}
+ #stats .stat strong,#stats .stat:first-child strong,.statrow .stat strong{color:inherit;font-family:var(--clay-font);font-weight:500;letter-spacing:-1px}
+ #stats .stat span,.statrow .stat span{color:inherit;opacity:.85}
+ #stats .stat:before{background:#ffffff38;border-radius:12px;top:20px}#stats .stat:after{background:currentColor;top:28px}
+ .statrow .stat{padding-right:22px}
+ /* Section / RTN destination buttons: cream cards */
+ .dest-button{border-radius:16px;background:var(--clay-card);border-color:var(--clay-card)}
+ .dest-button:hover{background:var(--clay-strong)}
+ .handover-group:nth-child(5n+1) .panel-top h2{box-shadow:inset 0 -3px var(--clay-pink)}
+ .handover-group:nth-child(5n+2) .panel-top h2{box-shadow:inset 0 -3px var(--clay-teal)}
+ .handover-group:nth-child(5n+3) .panel-top h2{box-shadow:inset 0 -3px var(--clay-lavender)}
+ /* footers stay warm cream (never dark) */
+ .totals-footer,.health-footer,.storage-health{background:var(--clay-soft);color:var(--clay-body)}
+ .lockedbanner{color:#5c3d00}
+ /* login / signup: warm canvas, never a dark screen */
+ #authScreen{background:var(--clay-soft)}
+ .auth-card{border-radius:24px;border:1px solid var(--theme-border);box-shadow:none;background:var(--theme-surface)}
+ .auth-brand{color:var(--clay-ink)}
+}
+}

@@ -2,7 +2,8 @@
 window.MailTheme = (() => {
   const key = 'mail-manager-theme';
   const choices = [
-    { id: 'current', name: 'Current theme', detail: 'The original teal workspace' },
+    { id: 'clay', name: 'Clay', detail: 'Cream canvas, black buttons and bright colour cards' },
+    { id: 'current', name: 'Classic teal', detail: 'The original teal workspace' },
     { id: 'heritage', name: 'Green & Gold', detail: 'Forest green, warm cream and gold' },
     { id: 'dark', name: 'Dark Green', detail: 'Charcoal with emerald accents' },
     { id: 'postal', name: 'Postal Red', detail: 'Burgundy red with warm cream' }
@@ -10,11 +11,11 @@ window.MailTheme = (() => {
   const root = document.documentElement;
   const computer = root.dataset.themeStorage === 'computer';
   const valid = value => choices.some(choice => choice.id === value);
-  let current = 'current', saving = false;
-  if (computer) current = valid(root.dataset.theme) ? root.dataset.theme : 'current';
+  let current = 'clay', saving = false;
+  if (computer) current = valid(root.dataset.theme) ? root.dataset.theme : 'clay';
   else { try { const saved = localStorage.getItem(key); if (valid(saved)) current = saved; } catch {} }
   function apply(value) {
-    current = valid(value) ? value : 'current';
+    current = valid(value) ? value : 'clay';
     root.dataset.theme = current;
     document.querySelectorAll('input[name="mailTheme"]').forEach(input => { input.checked = input.value === current; });
   }
@@ -54,7 +55,7 @@ window.MailTheme = (() => {
   }
   if (!computer) window.addEventListener('storage', event => {
     if ((event.key === key || event.key === null) && !saving) {
-      apply(event.key === null ? 'current' : event.newValue);
+      apply(event.key === null ? 'clay' : event.newValue);
       const status = document.getElementById('themeStatus');
       if (status) status.textContent = choices.find(choice => choice.id === current).name + ' selected.';
     }

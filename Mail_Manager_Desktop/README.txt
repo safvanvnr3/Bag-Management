@@ -1,3 +1,12 @@
+TIRUR RMS MAIL MANAGER 2.7.1 — WINDOWS OFFLINE
+
+NEW IN 2.7.1
+- New default colour theme "Clay" (from the Clay DESIGN.md on getdesign.md, see
+  DESIGN.md): cream canvas, near-black buttons, rounded 12/16/24px shapes, pink /
+  teal / lavender / peach / ochre count cards. Settings > Appearance keeps
+  Classic teal, Green & Gold, Dark Green and Postal Red. Screen only; PDFs unchanged.
+  A theme chosen earlier on the computer is kept.
+
 TIRUR RMS MAIL MANAGER 2.7.0 — WINDOWS OFFLINE
 
 NEW IN 2.7.0

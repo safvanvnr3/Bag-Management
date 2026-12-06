@@ -1,0 +1,9 @@
+TIRUR RMS MAIL MANAGER — OFFLINE v2.7.1 (based on v2.7.0)
+- Clay theme (web/clay.css), following DESIGN.md (Clay DESIGN.md from getdesign.md, an independent style
+  analysis; no Clay logo, name, illustrations or content are used). Default when no theme was chosen;
+  a theme saved earlier on the computer is kept. Earlier themes unchanged ("Current theme" now labelled
+  "Classic teal").
+- Cream canvas #fffaf0, near-black primary buttons, 12px buttons / inputs, 16px panels, 24px dialogs and
+  colour cards, pill tabs / badges, flat surfaces, deep-teal sidebar with a pink active marker, cream
+  login screen. Stat cards cycle pink, teal, lavender, peach, ochre.
+- Screen only: PDFs and printing unchanged. No data change.
