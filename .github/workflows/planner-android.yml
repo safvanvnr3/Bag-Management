@@ -50,6 +50,10 @@ jobs:
         env:
           APP_BUILD: ${{ github.run_number }}
         run: ./gradlew assembleDebug assemblePreview --stacktrace
+      - name: List the newest emulator images
+        run: |
+          L=$("$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -oE 'system-images;android-(3[6-9]|4)[^ ]*;(google_apis|google_apis_playstore|google_apis_ps16k|google_apis_playstore_ps16k);x86_64' | sort -u | tr '\n' ' ')
+          echo "::notice title=Images::$L"
       - name: Gather
         run: |
           mkdir -p apk

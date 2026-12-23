@@ -16,20 +16,26 @@ const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { try { 
 const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity).*/) || [''])[0];
 const launch = pkg => sh(`am start -W -n ${pkg}/${ACT}`), pid = pkg => { try { return sh(`pidof ${pkg}`).trim(); } catch { return ''; } };
 const alarms = pkg => (sh('dumpsys alarm').match(new RegExp(`tag=\\*walarm\\*:${pkg.replaceAll('.', '\\.')}/`, 'g')) || []).length;
+// Taps something outside the web page, found by its id or text
+const screen = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml');
+const tapNative = async re => { const node = await until(() => (screen().match(/<node [^>]*>/g) || []).find(x => re.test(x)), 12000), m = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) throw Error('not on screen: ' + re); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); };
 const shade = () => sh('dumpsys notification --noredact');
 
 const [device] = await _android.devices(); device.setDefaultTimeout(20000);
 const page = async () => (await device.webView({ pkg: PKG })).page();
-try {
+let p;
+const part = async (name, f) => { console.log('\n' + name); try { await f(); } catch (e) { ok(name + ' ran to the end', false, e.stack); try { shot('stopped-' + name.replace(/\W+/g, '-')); } catch { } } };
+await part('Opening', async () => {
   api = sh('getprop ro.build.version.sdk').trim(); console.log('API', api);
   adb('install', '-r', debugApk); launch(PKG); await wait(250); shot('opening'); await wait(600); shot('growing');
-  let p = await page(); await p.waitForSelector('.hab'); await wait(2500); shot('today');
+  p = await page(); await p.waitForSelector('.hab'); await wait(2500); shot('today');
   const info = await p.evaluate(() => ({ ua: navigator.userAgent.match(/Chrome\/\d+/)?.[0], cap: !!CAP, sat: parseFloat(getComputedStyle(document.body, '::before').height), wide: document.documentElement.scrollWidth <= innerWidth, w: innerWidth, h: innerHeight, plugins: ['LocalNotifications', 'App', 'Haptics', 'SplashScreen', 'SystemBars', 'Filesystem', 'Share', 'Screen'].filter(k => !Capacitor.isPluginAvailable(k)) }));
   Object.assign(facts, info); console.log(info); ok('runs as the app', info.cap); ok('every plugin is there', !info.plugins.length, info.plugins); ok('fits the screen', info.wide);
 
-  // reminders
+});
+await part('Reminders', async () => {
   await p.locator('text=Keep them').click(); await p.locator('text=Turn on reminders').click();
-  if (await until(() => /permissioncontroller/.test(front()), 6000)) { await wait(700); shot('permission'); await device.tap({ res: /.*permission_allow_button/ }); }
+  if (await until(() => /permissioncontroller/.test(front()), 6000)) { await wait(700); shot('permission'); await tapNative(/permission_allow_button/); }
   ok('reminders turn on', await until(() => p.evaluate(() => S.settings.notify && nst.perm === 'granted')));
   ok('on the minute without another setting', await until(() => p.evaluate(() => nst.exact === 'granted'), 5000), await p.evaluate(() => nst.exact));
   await p.evaluate(() => { closeSheet(); addTask({ title: 'Emulator call', date: addDays(today(), 1), time: '19:30' }); }); await wait(1500);
@@ -37,29 +43,35 @@ try {
   await p.evaluate(() => { location.hash = 'prefs'; }); await wait(900); await p.locator('text=Send a test').scrollIntoViewIfNeeded(); await wait(300); shot('settings');
   await p.evaluate(() => A.nttest()); sh('input keyevent KEYCODE_HOME'); await wait(400); sh(`am kill ${PKG}`); await wait(500); const gone = !pid(PKG);
   ok('arrives with the app closed', await until(() => /Reminders reach you/.test(shade()), 25000), gone ? '' : 'the app was still running'); console.log('  app process was gone:', gone);
-  sh('cmd statusbar expand-notifications'); await wait(1500); shot('notification'); await device.tap({ text: /Reminders reach you.*/ }).catch(e => console.log(e.message)); await wait(3500);
+  sh('cmd statusbar expand-notifications'); await wait(1500); shot('notification'); await tapNative(/Reminders reach you/); await wait(3500);
   ok('tapping opens the planner', front().includes(PKG), front()); p = await page(); await p.waitForSelector('.hab, .page'); await until(() => p.evaluate(() => route === 'today')); ok('on Today', await p.evaluate(() => route === 'today')); await wait(1500);
 
-  // back button
+});
+await part('Back button', async () => {
+  launch(PKG); await wait(800); p = await page(); await p.evaluate(() => { closeSheet(); go('today'); }); await wait(700);
   await p.evaluate(() => { document.querySelector('.tabs [data-to=more]').click(); }); await wait(700); await p.evaluate(() => { document.querySelector('.tile[data-to=budget]').click(); }); await wait(900); shot('budget'); await p.evaluate(() => A.new({ dataset: { c: 'tx' } })); await wait(700); shot('sheet');
   const back = async () => { sh('input keyevent KEYCODE_BACK'); await wait(900); };
   await p.locator('#sheet input').first().click(); await wait(1500); shot('keyboard'); if (/mInputShown=true/.test(sh('dumpsys input_method'))) { ok('the field stays above the keyboard', await p.evaluate(() => document.activeElement.getBoundingClientRect().bottom < innerHeight)); await back(); }
   await back(); ok('back closes the sheet', await p.evaluate(() => !$('#sheet').classList.contains('on') && route === 'budget'), await p.evaluate(() => route)); await back(); ok('back to More', await p.evaluate(() => route === 'more'), await p.evaluate(() => route)); await back(); ok('back to Today', await p.evaluate(() => route === 'today'), await p.evaluate(() => route)); await back(); ok('back leaves from Today', !front().includes(PKG), front());
 
-  // timer keeps the screen on and rings when the app is closed
+});
+await part('Timer', async () => {
   launch(PKG); await wait(1200); p = await page(); await p.evaluate(() => { startTimer({ kind: 'focus', min: .4, label: 'Emulator focus' }); ui.over = true; keepAwake(true); drawOver(); }); await wait(1200); shot('focus'); ok('screen stays on', /KEEP_SCREEN_ON/.test(sh('dumpsys window windows').split(PKG).slice(1).join('')));
   sh('input keyevent KEYCODE_HOME'); ok('timer rings from outside', await until(() => /Focus time is over/.test(shade()), 45000));
 
-  // backup, a tick that survives, and no internet
+});
+await part('Backup and offline', async () => {
   launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').click(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
   await p.evaluate(() => { location.hash = 'today'; }); await wait(700); const before = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(900); shot('tick'); await wait(600);
   sh('cmd connectivity airplane-mode enable'); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); await wait(1500); shot('offline');
   const errors = sh('logcat -d -v brief').split('\n').filter(l => /FATAL EXCEPTION|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
 
-  // the APK people install
-  adb('install', '-r', previewApk); sh('logcat -c'); launch('app.my2027.planner.test'); await wait(5000); shot('test-apk'); const tree = sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml');
+});
+await part('Test APK', async () => {
+  adb('install', '-r', previewApk); sh('logcat -c'); launch('app.my2027.planner.test'); await wait(5000); shot('test-apk'); const tree = screen();
   ok('test APK opens', !!pid('app.my2027.planner.test') && /habits done|Welcome to your planner/.test(tree), tree.slice(0, 600)); ok('test APK does not crash', !/FATAL EXCEPTION/.test(sh('logcat -d')));
   sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 540 1800 540 500 200'); await wait(1500); shot('launcher');
-} catch (e) { ok('ran to the end', false, e.stack); shot('stopped'); writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-400000)); }
+});
+writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-400000));
 const bad = results.filter(r => !r[1]); console.log(`${results.length - bad.length} passed, ${bad.length} failed`); note('notice', `Android ${api}`, `${results.length - bad.length} passed, ${bad.length} failed. ${JSON.stringify(facts)}`); writeFileSync(`${out}/result.txt`, results.map(r => `${r[1] ? 'ok' : 'FAIL'} ${r[0]}`).join('\n') + '\n');
 await device.close().catch(() => { }); process.exit(bad.length ? 1 : 0);
