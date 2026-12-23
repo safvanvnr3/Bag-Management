@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour icon for themed home screens -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="20" android:pivotY="20" android:scaleX="1.62" android:scaleY="1.62" android:translateX="34" android:translateY="34">
+        <group android:pivotX="20" android:pivotY="20" android:rotation="0">
+            <path android:pathData="M20,18.6C13.4,16 11.6,5.4 17.2,3.6Q19.4,3 20,5.4Q20.6,3 22.8,3.6C28.4,5.4 26.6,16 20,18.6Z" android:fillColor="#FFFFFF"/>
+        </group>
+        <group android:pivotX="20" android:pivotY="20" android:rotation="72">
+            <path android:pathData="M20,18.6C13.4,16 11.6,5.4 17.2,3.6Q19.4,3 20,5.4Q20.6,3 22.8,3.6C28.4,5.4 26.6,16 20,18.6Z" android:fillColor="#FFFFFF"/>
+        </group>
+        <group android:pivotX="20" android:pivotY="20" android:rotation="144">
+            <path android:pathData="M20,18.6C13.4,16 11.6,5.4 17.2,3.6Q19.4,3 20,5.4Q20.6,3 22.8,3.6C28.4,5.4 26.6,16 20,18.6Z" android:fillColor="#FFFFFF"/>
+        </group>
+        <group android:pivotX="20" android:pivotY="20" android:rotation="216">
+            <path android:pathData="M20,18.6C13.4,16 11.6,5.4 17.2,3.6Q19.4,3 20,5.4Q20.6,3 22.8,3.6C28.4,5.4 26.6,16 20,18.6Z" android:fillColor="#FFFFFF"/>
+        </group>
+        <group android:pivotX="20" android:pivotY="20" android:rotation="288">
+            <path android:pathData="M20,18.6C13.4,16 11.6,5.4 17.2,3.6Q19.4,3 20,5.4Q20.6,3 22.8,3.6C28.4,5.4 26.6,16 20,18.6Z" android:fillColor="#FFFFFF"/>
+        </group>
+    </group>
+</vector>

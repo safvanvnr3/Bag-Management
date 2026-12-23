@@ -1,0 +1,12 @@
+{
+  "appId": "app.my2027.planner",
+  "appName": "My 2027",
+  "webDir": "www",
+  "backgroundColor": "#FBF6EF",
+  "loggingBehavior": "debug",
+  "plugins": {
+    "SystemBars": { "style": "LIGHT", "insetsHandling": "css", "initialViewportFitValueHint": "cover" },
+    "SplashScreen": { "launchShowDuration": 4000, "launchAutoHide": true, "launchFadeOutDuration": 220, "backgroundColor": "#FBF6EF" },
+    "LocalNotifications": { "smallIcon": "ic_stat_plum", "iconColor": "#5B2333" }
+  }
+}
