@@ -8,8 +8,10 @@ const { _android } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.ur
 const [debugApk, previewApk, out = 'shots'] = process.argv.slice(2), PKG = 'app.my2027.planner.debug', ACT = 'app.my2027.planner.MainActivity';
 mkdirSync(out, { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 28 }), sh = c => adb('shell', c), wait = ms => new Promise(r => setTimeout(r, ms));
+let api = '?'; const facts = {};
 let n = 0; const shot = name => writeFileSync(`${out}/${String(++n).padStart(2, '0')}-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
-const results = [], ok = (name, pass, info = '') => { results.push([name, !!pass]); console.log(pass ? '  ok  ' : ' FAIL ', name, pass ? '' : info); };
+const note = (kind, title, text) => process.env.GITHUB_ACTIONS && console.log(`::${kind} title=${title.replace(/[,:\n]/g, ' ')}::${(text || title).slice(0, 3000).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
+const results = [], ok = (name, pass, info = '') => { results.push([name, !!pass]); console.log(pass ? '  ok  ' : ' FAIL ', name, pass ? '' : info); if (!pass) note('error', name, String(info)); };
 const until = async (f, ms = 15000) => { const t = Date.now(); for (;;) { try { const v = await f(); if (v) return v; } catch (e) { if (Date.now() - t > ms) throw e; } if (Date.now() - t > ms) return null; await wait(300); } };
 const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity).*/) || [''])[0];
 const launch = pkg => sh(`am start -W -n ${pkg}/${ACT}`), pid = pkg => { try { return sh(`pidof ${pkg}`).trim(); } catch { return ''; } };
@@ -19,11 +21,11 @@ const shade = () => sh('dumpsys notification --noredact');
 const [device] = await _android.devices(); device.setDefaultTimeout(20000);
 const page = async () => (await device.webView({ pkg: PKG })).page();
 try {
-  console.log('Android', sh('getprop ro.build.version.release').trim(), 'API', sh('getprop ro.build.version.sdk').trim());
+  api = sh('getprop ro.build.version.sdk').trim(); console.log('API', api);
   adb('install', '-r', debugApk); launch(PKG); await wait(250); shot('opening'); await wait(600); shot('growing');
   let p = await page(); await p.waitForSelector('.hab'); await wait(2500); shot('today');
   const info = await p.evaluate(() => ({ ua: navigator.userAgent.match(/Chrome\/\d+/)?.[0], cap: !!CAP, sat: parseFloat(getComputedStyle(document.body, '::before').height), wide: document.documentElement.scrollWidth <= innerWidth, w: innerWidth, h: innerHeight, plugins: ['LocalNotifications', 'App', 'Haptics', 'SplashScreen', 'SystemBars', 'Filesystem', 'Share', 'Screen'].filter(k => !Capacitor.isPluginAvailable(k)) }));
-  console.log(info); ok('runs as the app', info.cap); ok('every plugin is there', !info.plugins.length, info.plugins); ok('fits the screen', info.wide);
+  Object.assign(facts, info); console.log(info); ok('runs as the app', info.cap); ok('every plugin is there', !info.plugins.length, info.plugins); ok('fits the screen', info.wide);
 
   // reminders
   await p.locator('text=Keep them').tap(); await p.locator('text=Turn on reminders').tap();
@@ -59,5 +61,5 @@ try {
   ok('test APK opens', !!pid('app.my2027.planner.test') && /habits done|Welcome to your planner/.test(tree), tree.slice(0, 600)); ok('test APK does not crash', !/FATAL EXCEPTION/.test(sh('logcat -d')));
   sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 540 1800 540 500 200'); await wait(1500); shot('launcher');
 } catch (e) { ok('ran to the end', false, e.stack); shot('stopped'); writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-400000)); }
-const bad = results.filter(r => !r[1]); console.log(`${results.length - bad.length} passed, ${bad.length} failed`); writeFileSync(`${out}/result.txt`, results.map(r => `${r[1] ? 'ok' : 'FAIL'} ${r[0]}`).join('\n') + '\n');
+const bad = results.filter(r => !r[1]); console.log(`${results.length - bad.length} passed, ${bad.length} failed`); note('notice', `Android ${api}`, `${results.length - bad.length} passed, ${bad.length} failed. ${JSON.stringify(facts)}`); writeFileSync(`${out}/result.txt`, results.map(r => `${r[1] ? 'ok' : 'FAIL'} ${r[0]}`).join('\n') + '\n');
 await device.close().catch(() => { }); process.exit(bad.length ? 1 : 0);

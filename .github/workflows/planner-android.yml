@@ -17,6 +17,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: my-2027-android
@@ -59,11 +61,20 @@ jobs:
         with:
           name: apk
           path: my-2027-android/apk
+      # A draft release is visible only to people who can edit this repository
+      - name: Private place for the check pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view my-2027-android-checks >/dev/null 2>&1 || gh release create my-2027-android-checks --draft --prerelease \
+            --target "$GITHUB_SHA" --title 'My 2027 for Android (check pictures)' --notes 'Screens from the latest automatic check. A draft, so only editors of this repository see it.'
 
   check:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -94,11 +105,13 @@ jobs:
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: node my-2027-android/test/emulator.mjs apk/debug.apk apk/My-2027-test.apk shots
-      - uses: actions/upload-artifact@v5
+      - name: Keep the pictures
         if: always()
-        with:
-          name: shots-api-${{ matrix.api }}
-          path: shots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd shots && zip -qr ../check-api-${{ matrix.api }}.zip .)
+          gh release upload my-2027-android-checks check-api-${{ matrix.api }}.zip --clobber
 
   release:
     needs: [build, check]
@@ -113,10 +126,11 @@ jobs:
         with:
           name: apk
           path: apk
+      # The first one stays a draft until someone has looked at the pictures and publishes it. After that, each checked build replaces the APK.
       - name: Put the APK where a phone can download it
         run: |
           tag=my-2027-android-test title='My 2027 for Android (test)'
           printf 'Build %s of the My 2027 planner as an Android app.\n\nTest version: it is signed with a temporary key. Export a backup from Settings before installing a newer one.\n' "${{ github.run_number }}" > notes.md
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
           gh release edit "$tag" --prerelease --title "$title" --notes-file notes.md
           gh release upload "$tag" apk/My-2027-test.apk --clobber
