@@ -1452,7 +1452,7 @@ function tick() {
   const t = S.timer, l = tLeft(t);
   if (t) $$('[data-clock]').forEach(e => { const x = mmss(l); if (e.textContent !== x) e.textContent = x; });
   if (!t) return; $$('.disc[data-live]').forEach(e => e.style.setProperty('--p', l / t.total * 100));
-  if (!t.paused && !t.over && l <= 0 && !(CAP && document.hidden)) endTimer(t);   // out of sight, the Android notification does the telling
+  if (!t.paused && !t.over && l <= 0 && !away()) endTimer(t);   // out of sight, the Android notification does the telling
 }
 function endTimer(t) {
   const away = Date.now() - t.end > 60000; t.left = 0; chime(); haptic(1);
@@ -1626,6 +1626,8 @@ V.home = () => {
    The same page also ships inside an Android app. There, CAP (section 1) is the bridge to the phone. In a browser CAP is null and nothing here runs. */
 const NP = CAP?.Plugins || {}, LN = NP.LocalNotifications, HR = 36e5, LEADS = [['0', 'On time'], ['10', '10 min before'], ['30', '30 min before']];
 const nst = { perm: '', exact: '', ver: '', sent: new Map(), first: true, t: 0 };
+// In the app only: true while another app is in front or the screen is off
+function away() { return !!CAP && (document.hidden || !!nst.away); }
 const quietly = p => Promise.resolve(p).catch(() => { });
 
 /* Reminders. Everything due in the next 30 days is handed to Android, which shows it even when the planner is closed. */
@@ -1715,14 +1717,16 @@ function nopen(to) {
 function nstart() {
   if (!CAP) return; document.documentElement.classList.add('app', 'hold');
   const shown = () => document.documentElement.classList.remove('hold'); setTimeout(shown, 1500);
-  requestAnimationFrame(() => requestAnimationFrame(() => quietly(NP.SplashScreen?.hide({ fadeOutDuration: 220 })).then(shown)));
+  // The first page has to be on the glass before the flower fades, or a blank frame shows between them
+  Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 800))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => quietly(NP.SplashScreen?.hide({ fadeOutDuration: 220 })).then(shown), 120))));
   addEventListener('hashchange', () => { if (nst.back) nst.back = false; else nst.depth++; });
   NP.App?.addListener('backButton', nback); quietly(NP.App?.getInfo?.().then(i => { nst.ver = i.version; }));
   if (LN) {
     for (const [id, name, description] of [['reminders', 'Reminders', 'Tasks, reminders and habits'], ['timer', 'Timer', 'When a focus session or routine step ends']]) quietly(LN.createChannel({ id, name, description, importance: 4, visibility: 0, vibration: true }));
     LN.addListener('localNotificationActionPerformed', e => nopen(e.notification?.extra?.to || 'today')); ncheck();
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ncheck(); else if (LN) { clearTimeout(nst.t); syncing = syncing.then(nsync); } });   // leaving at once must not lose a reminder just added
+  const moved = () => { if (!away()) { tick(); ncheck(); } else if (LN) { clearTimeout(nst.t); syncing = syncing.then(nsync); } };   // leaving at once must not lose a reminder just added
+  document.addEventListener('visibilitychange', moved); NP.App?.addListener('appStateChange', e => { nst.away = !e.isActive; moved(); });
   addEventListener('scroll', e => { if (e.target.id === 'main') nbars(); }, { passive: true, capture: true });
   new MutationObserver(nbars).observe($('#over'), { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(nbars).observe($('#cele'), { attributes: true, attributeFilter: ['hidden'] }); nbars();
 }

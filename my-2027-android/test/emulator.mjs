@@ -27,6 +27,8 @@ let p;
 const part = async (name, f) => { console.log('\n' + name); try { await f(); } catch (e) { ok(name + ' ran to the end', false, e.stack); try { shot('stopped-' + name.replace(/\W+/g, '-')); } catch { } } };
 await part('Opening', async () => {
   api = sh('getprop ro.build.version.sdk').trim(); console.log('API', api);
+  // a fresh emulator is busy for a while: let it settle, and keep other apps' "isn't responding" boxes away
+  sh('settings put global hide_error_dialogs 1'); await until(() => parseFloat(sh('cat /proc/loadavg')) < 3, 60000); sh('input keyevent KEYCODE_HOME'); await wait(1000); facts.load = sh('cat /proc/loadavg').split(' ')[0];
   adb('install', '-r', debugApk); launch(PKG); await wait(250); shot('opening'); await wait(600); shot('growing');
   p = await page(); await p.waitForSelector('.hab'); await wait(2500); shot('today');
   const info = await p.evaluate(() => ({ ua: navigator.userAgent.match(/Chrome\/\d+/)?.[0], cap: !!CAP, sat: parseFloat(getComputedStyle(document.body, '::before').height), wide: document.documentElement.scrollWidth <= innerWidth, w: innerWidth, h: innerHeight, plugins: ['LocalNotifications', 'App', 'Haptics', 'SplashScreen', 'SystemBars', 'Filesystem', 'Share', 'Screen'].filter(k => !Capacitor.isPluginAvailable(k)) }));
@@ -64,18 +66,22 @@ await part('Backup and offline', async () => {
   launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').click(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
   await p.evaluate(() => { location.hash = 'today'; }); await wait(700); const before = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(900); shot('tick'); await wait(600);
   sh('cmd connectivity airplane-mode enable'); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); await wait(1500); shot('offline');
-  const errors = sh('logcat -d -v brief').split('\n').filter(l => /FATAL EXCEPTION|ANR in app|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
+  const errors = sh('logcat -d -v brief').split('\n').filter(l => /Process: app\.my2027|ANR in app\.my2027|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
 
 });
+// How long the app's main thread stood still, longest first, in ms
+const stalls = pkg => { const id = pid(pkg); return (sh('logcat -d -v brief').match(new RegExp(`Choreographer\\( *${id}\\): Skipped \\d+`, 'g')) || []).map(l => Math.round(+l.match(/\d+$/) * 16.7)).sort((a, b) => b - a).slice(0, 5); };
 await part('Test APK', async () => {
+  facts.stallsDebug = stalls(PKG); writeFileSync(`${out}/logcat-1.txt`, sh('logcat -d').slice(-900000));
   const T = 'app.my2027.planner.test'; sh('cmd statusbar collapse'); sh(`am force-stop ${PKG}`); adb('uninstall', PKG); adb('install', '-r', previewApk); await wait(4000); sh('logcat -c');
   const t0 = Date.now(); launch(T); shot('test-apk-first'); let tree = ''; const open = await until(() => /habits done/.test(tree = screen()), 60000); facts.testApkOpenedIn = Date.now() - t0; ok('test APK opens', open, tree.replace(/<[^>]*text=""[^>]*>/g, '').slice(0, 1500)); await wait(1500); shot('test-apk');
   // the shrunk build must still reach the phone: turn reminders on by hand and look for the alarms
   await tapNative(/text="Keep them"/); await tapNative(/text="Turn on reminders"/); await tapNative(/permission_allow_button/); ok('test APK sets reminders', await until(() => alarms(T) > 0, 40000), alarms(T)); shot('test-apk-reminders');
   sh(`am force-stop ${T}`); launch(T); ok('test APK keeps what you did', await until(() => { const x = screen(); return /habits done/.test(x) && !/Keep them/.test(x); }, 30000)); shot('test-apk-again');
-  const log = sh('logcat -d'); ok('test APK does not crash or freeze', !/FATAL EXCEPTION|ANR in app/.test(log), (log.match(/.*(FATAL EXCEPTION|ANR in app).*/g) || []).join('\n'));
+  facts.stallsTest = stalls(T); const log = sh('logcat -d'), bad = /.*(Process: app\.my2027|ANR in app\.my2027).*/g; ok('test APK does not crash or freeze', !bad.test(log), (log.match(bad) || []).join('\n'));
   sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 540 1800 540 500 200'); await wait(2500); shot('launcher');
 });
-writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-400000));
+writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-900000));
+try { adb('root'); await wait(3000); adb('wait-for-device'); for (const f of sh('ls /data/anr').split(/\s+/).filter(Boolean).slice(-6)) writeFileSync(`${out}/anr-${f}.txt`, sh(`cat /data/anr/${f}`)); } catch (e) { console.log('no freeze reports', e.message); }
 const bad = results.filter(r => !r[1]); console.log(`${results.length - bad.length} passed, ${bad.length} failed`); note('notice', `Android ${api}`, `${results.length - bad.length} passed, ${bad.length} failed. ${JSON.stringify(facts)}`); writeFileSync(`${out}/result.txt`, results.map(r => `${r[1] ? 'ok' : 'FAIL'} ${r[0]}`).join('\n') + '\n');
 await device.close().catch(() => { }); process.exit(bad.length ? 1 : 0);
