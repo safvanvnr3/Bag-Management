@@ -17,7 +17,7 @@ const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActiv
 const launch = pkg => sh(`am start -W -n ${pkg}/${ACT}`), pid = pkg => { try { return sh(`pidof ${pkg}`).trim(); } catch { return ''; } };
 const alarms = pkg => (sh('dumpsys alarm').match(new RegExp(`tag=\\*walarm\\*:${pkg.replaceAll('.', '\\.')}/`, 'g')) || []).length;
 // Taps something outside the web page, found by its id or text
-const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml'), middle = node => { const m = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); return m && `${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`; };
+const dump = () => sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml 2>/dev/null; true'), middle = node => { const m = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); return m && `${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`; };
 // The emulator draws in software and is slow at it, so Android may ask whether to wait: say yes. Every freeze is still judged at the end.
 const screen = () => { const t = dump(), at = middle((t.match(/<node [^>]*android:id\/aerr_wait[^>]*>/) || [])[0]); if (at) { sh('input tap ' + at); return dump(); } return t; };
 const tapNative = async re => { const node = await until(() => (screen().match(/<node [^>]*>/g) || []).find(x => re.test(x)), 20000), at = middle(node); if (!at) throw Error('not on screen: ' + re); sh('input tap ' + at); };
@@ -76,6 +76,8 @@ const stalls = pkg => { const id = pid(pkg); return (sh('logcat -d -v brief').ma
 await part('Test APK', async () => {
   facts.stallsDebug = stalls(PKG); writeFileSync(`${out}/logcat-1.txt`, sh('logcat -d').slice(-900000));
   const T = 'app.my2027.planner.test'; sh('cmd statusbar collapse'); sh(`am force-stop ${PKG}`); adb('uninstall', PKG); adb('install', '-r', previewApk); await wait(4000); sh('logcat -c');
+  if (+api < 36) sh('settings put global animator_duration_scale 0');   // the screen reader used here cannot read a moving page on older versions. This also tries the app the way people who turn animations off see it.
+ 
   const t0 = Date.now(); launch(T); shot('test-apk-first'); let tree = ''; const open = await until(() => /habits done/.test(tree = screen()), 60000); facts.testApkOpenedIn = Date.now() - t0; ok('test APK opens', open, tree.replace(/<[^>]*text=""[^>]*>/g, '').slice(0, 1500)); await wait(1500); shot('test-apk');
   // the shrunk build must still reach the phone: turn reminders on by hand and look for the alarms
   await tapNative(/text="Keep them"/); await tapNative(/text="Turn on reminders"/); await tapNative(/permission_allow_button/); ok('test APK sets reminders', await until(() => alarms(T) > 0, 40000), alarms(T)); shot('test-apk-reminders');

@@ -11,5 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // The page scrolls inside itself, so the web view's own bars would only flash while it opens
+        getBridge().getWebView().setVerticalScrollBarEnabled(false);
+        getBridge().getWebView().setHorizontalScrollBarEnabled(false);
     }
 }
