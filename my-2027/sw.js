@@ -1,5 +1,5 @@
 // Keeps My 2027 working offline. Change VERSION when index.html changes and open planners offer a refresh right away.
-const VERSION = 'my-2027-886b93aefc';
+const VERSION = 'my-2027-4ee40851ff';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -82,7 +82,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 36]
+        api: ['34', '36', '37.2']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -106,6 +106,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          cores: 4
+          ram-size: 4096M
           disable-animations: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: node my-2027-android/test/emulator.mjs apk/debug.apk apk/My-2027-test.apk shots
