@@ -28,7 +28,7 @@ try {
   Object.assign(facts, info); console.log(info); ok('runs as the app', info.cap); ok('every plugin is there', !info.plugins.length, info.plugins); ok('fits the screen', info.wide);
 
   // reminders
-  await p.locator('text=Keep them').tap(); await p.locator('text=Turn on reminders').tap();
+  await p.locator('text=Keep them').click(); await p.locator('text=Turn on reminders').click();
   if (await until(() => /permissioncontroller/.test(front()), 6000)) { await wait(700); shot('permission'); await device.tap({ res: /.*permission_allow_button/ }); }
   ok('reminders turn on', await until(() => p.evaluate(() => S.settings.notify && nst.perm === 'granted')));
   ok('on the minute without another setting', await until(() => p.evaluate(() => nst.exact === 'granted'), 5000), await p.evaluate(() => nst.exact));
@@ -43,7 +43,7 @@ try {
   // back button
   await p.evaluate(() => { document.querySelector('.tabs [data-to=more]').click(); }); await wait(700); await p.evaluate(() => { document.querySelector('.tile[data-to=budget]').click(); }); await wait(900); shot('budget'); await p.evaluate(() => A.new({ dataset: { c: 'tx' } })); await wait(700); shot('sheet');
   const back = async () => { sh('input keyevent KEYCODE_BACK'); await wait(900); };
-  await p.locator('#sheet input').first().tap(); await wait(1500); shot('keyboard'); if (/mInputShown=true/.test(sh('dumpsys input_method'))) { ok('the field stays above the keyboard', await p.evaluate(() => document.activeElement.getBoundingClientRect().bottom < innerHeight)); await back(); }
+  await p.locator('#sheet input').first().click(); await wait(1500); shot('keyboard'); if (/mInputShown=true/.test(sh('dumpsys input_method'))) { ok('the field stays above the keyboard', await p.evaluate(() => document.activeElement.getBoundingClientRect().bottom < innerHeight)); await back(); }
   await back(); ok('back closes the sheet', await p.evaluate(() => !$('#sheet').classList.contains('on') && route === 'budget'), await p.evaluate(() => route)); await back(); ok('back to More', await p.evaluate(() => route === 'more'), await p.evaluate(() => route)); await back(); ok('back to Today', await p.evaluate(() => route === 'today'), await p.evaluate(() => route)); await back(); ok('back leaves from Today', !front().includes(PKG), front());
 
   // timer keeps the screen on and rings when the app is closed
@@ -51,7 +51,7 @@ try {
   sh('input keyevent KEYCODE_HOME'); ok('timer rings from outside', await until(() => /Focus time is over/.test(shade()), 45000));
 
   // backup, a tick that survives, and no internet
-  launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').tap(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
+  launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').click(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
   await p.evaluate(() => { location.hash = 'today'; }); await wait(700); const before = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(900); shot('tick'); await wait(600);
   sh('cmd connectivity airplane-mode enable'); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); await wait(1500); shot('offline');
   const errors = sh('logcat -d -v brief').split('\n').filter(l => /FATAL EXCEPTION|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
