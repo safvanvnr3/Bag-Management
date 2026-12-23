@@ -584,14 +584,18 @@ function tidy(raw) {
   ['care', 'skin', 'reset'].forEach(k => s[k].forEach(x => { if (!isObj(x.log)) x.log = {}; }));
   return s;
 }
-let S, storageOK = true;
+let S, storageOK = true, rev = 0;
+const DISK = CAP && window.PlannerDisk;      // Android writes localStorage out seconds late, so the app keeps a file as well. The copy with the higher rev is the newer one.
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; if (CAP) nsoon(); }
-  catch (e) { if (storageOK) setTimeout(() => toast(/quota/i.test(e.name + e.message) ? 'Phone storage for the planner is full. Remove a photo or two.' : 'This browser is blocking storage, so changes will not be kept.'), 50); storageOK = false; }
+  if (DISK) S.rev = ++rev; const text = JSON.stringify(S); let filed = false; if (DISK) try { filed = DISK.write(text); } catch { }
+  if (CAP) nsoon();
+  try { localStorage.setItem(KEY, text); storageOK = true; }
+  catch (e) { if (filed) return; if (storageOK) setTimeout(() => toast(/quota/i.test(e.name + e.message) ? 'Phone storage for the planner is full. Remove a photo or two.' : 'This browser is blocking storage, so changes will not be kept.'), 50); storageOK = false; }
 }
 function load() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch { }
+  if (DISK) { let f = null; try { f = JSON.parse(DISK.read()); } catch { } if (f && num(f.rev) >= num(raw?.rev)) raw = f; rev = num(raw?.rev); }
   if (raw) S = tidy(raw); else { S = tidy(seed()); save(); }
 }
 

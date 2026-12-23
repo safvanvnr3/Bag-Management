@@ -67,7 +67,8 @@ await part('Timer', async () => {
 await part('Backup and offline', async () => {
   launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').click(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
   await p.evaluate(() => { location.hash = 'today'; }); await wait(700); const before = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(900); shot('tick'); await wait(600);
-  sh('cmd connectivity airplane-mode enable'); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); await wait(1500); shot('offline');
+  // the web view writes its own storage seconds late, so stop the app straight after a second tick
+  sh('cmd connectivity airplane-mode enable'); const last = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(150); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); ok('nothing lost when stopped at once', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], last)); await wait(1500); shot('offline');
   const errors = sh('logcat -d -v brief').split('\n').filter(l => /Process: app\.my2027|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
 
 });
@@ -81,7 +82,7 @@ await part('Test APK', async () => {
   const t0 = Date.now(); launch(T); shot('test-apk-first'); let tree = ''; const open = await until(() => /habits done/.test(tree = screen()), 60000); facts.testApkOpenedIn = Date.now() - t0; ok('test APK opens', open, tree.replace(/<[^>]*text=""[^>]*>/g, '').slice(0, 1500)); await wait(1500); shot('test-apk');
   // the shrunk build must still reach the phone: turn reminders on by hand and look for the alarms
   await tapNative(/text="Keep them"/); await tapNative(/text="Turn on reminders"/); await tapNative(/permission_allow_button/); ok('test APK sets reminders', await until(() => alarms(T) > 0, 40000), alarms(T)); shot('test-apk-reminders');
-  sh(`am force-stop ${T}`); launch(T); ok('test APK keeps what you did', await until(() => { const x = screen(); return /habits done/.test(x) && !/Keep them/.test(x); }, 30000)); shot('test-apk-again');
+  sh(`am force-stop ${T}`); launch(T); await until(() => /habits done/.test(screen()), 30000); await wait(2500); const x = screen(); ok('test APK keeps what you did', /habits done/.test(x) && !/Keep them|Turn on reminders/.test(x)); shot('test-apk-again');
   facts.stallsTest = stalls(T); const crash = sh('logcat -d').match(/.*Process: app\.my2027.*/g) || []; ok('test APK does not crash', !crash.length, crash.join('\n'));
   sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 360 1300 360 400 200'); await wait(2500); shot('launcher');
 });
