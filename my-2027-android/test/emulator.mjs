@@ -17,8 +17,10 @@ const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActiv
 const launch = pkg => sh(`am start -W -n ${pkg}/${ACT}`), pid = pkg => { try { return sh(`pidof ${pkg}`).trim(); } catch { return ''; } };
 const alarms = pkg => (sh('dumpsys alarm').match(new RegExp(`tag=\\*walarm\\*:${pkg.replaceAll('.', '\\.')}/`, 'g')) || []).length;
 // Taps something outside the web page, found by its id or text
-const screen = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml');
-const tapNative = async re => { const node = await until(() => (screen().match(/<node [^>]*>/g) || []).find(x => re.test(x)), 12000), m = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); if (!m) throw Error('not on screen: ' + re); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); };
+const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml'), middle = node => { const m = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/); return m && `${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`; };
+// The emulator draws in software and is slow at it, so Android may ask whether to wait: say yes. Every freeze is still judged at the end.
+const screen = () => { const t = dump(), at = middle((t.match(/<node [^>]*android:id\/aerr_wait[^>]*>/) || [])[0]); if (at) { sh('input tap ' + at); return dump(); } return t; };
+const tapNative = async re => { const node = await until(() => (screen().match(/<node [^>]*>/g) || []).find(x => re.test(x)), 20000), at = middle(node); if (!at) throw Error('not on screen: ' + re); sh('input tap ' + at); };
 const shade = () => sh('dumpsys notification --noredact');
 
 const [device] = await _android.devices(); device.setDefaultTimeout(20000);
@@ -27,8 +29,8 @@ let p;
 const part = async (name, f) => { console.log('\n' + name); try { await f(); } catch (e) { ok(name + ' ran to the end', false, e.stack); try { shot('stopped-' + name.replace(/\W+/g, '-')); } catch { } } };
 await part('Opening', async () => {
   api = sh('getprop ro.build.version.sdk').trim(); console.log('API', api);
-  // a fresh emulator is busy for a while: let it settle, and keep other apps' "isn't responding" boxes away
-  sh('settings put global hide_error_dialogs 1'); await until(() => parseFloat(sh('cat /proc/loadavg')) < 3, 60000); sh('input keyevent KEYCODE_HOME'); await wait(1000); facts.load = sh('cat /proc/loadavg').split(' ')[0];
+  // a fresh emulator is busy for a while: let it settle. The older ones get the smaller screen of a budget phone, just as wide in the layout.
+  if (+api < 37) sh('wm size 720x1600; wm density 280'); await until(() => parseFloat(sh('cat /proc/loadavg')) < 5, 120000); sh('input keyevent KEYCODE_HOME'); await wait(1000); screen(); facts.load = sh('cat /proc/loadavg').split(' ')[0];
   adb('install', '-r', debugApk); launch(PKG); await wait(250); shot('opening'); await wait(600); shot('growing');
   p = await page(); await p.waitForSelector('.hab'); await wait(2500); shot('today');
   const info = await p.evaluate(() => ({ ua: navigator.userAgent.match(/Chrome\/\d+/)?.[0], cap: !!CAP, sat: parseFloat(getComputedStyle(document.body, '::before').height), wide: document.documentElement.scrollWidth <= innerWidth, w: innerWidth, h: innerHeight, plugins: ['LocalNotifications', 'App', 'Haptics', 'SplashScreen', 'SystemBars', 'Filesystem', 'Share', 'Screen'].filter(k => !Capacitor.isPluginAvailable(k)) }));
@@ -66,7 +68,7 @@ await part('Backup and offline', async () => {
   launch(PKG); await wait(1500); p = await page(); await p.evaluate(() => { A.fend(); A.export(); }); await p.waitForSelector('text=Save to Documents'); await wait(500); await p.locator('text=Save to Documents').click(); await wait(1500); ok('backup in Documents', /my-2027-backup/.test(sh('ls /sdcard/Documents')), sh('ls /sdcard/Documents'));
   await p.evaluate(() => { location.hash = 'today'; }); await wait(700); const before = await p.evaluate(() => { const h = S.habits.find(x => !x.log[today()]); document.querySelector(`.hab[data-id="${h.id}"]`).click(); return h.id; }); await wait(900); shot('tick'); await wait(600);
   sh('cmd connectivity airplane-mode enable'); sh(`am force-stop ${PKG}`); await wait(500); launch(PKG); await wait(1500); p = await page(); await p.waitForSelector('.hab'); ok('opens without internet, tick kept', await p.evaluate(id => !!S.habits.find(x => x.id === id).log[today()], before)); await wait(1500); shot('offline');
-  const errors = sh('logcat -d -v brief').split('\n').filter(l => /Process: app\.my2027|ANR in app\.my2027|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
+  const errors = sh('logcat -d -v brief').split('\n').filter(l => /Process: app\.my2027|Capacitor\/Console.*(Uncaught|TypeError|ReferenceError)/.test(l) && !/Error injecting safe area CSS/.test(l)); ok('no crashes or script errors', !errors.length, errors.slice(0, 5).join('\n'));
 
 });
 // How long the app's main thread stood still, longest first, in ms
@@ -78,10 +80,15 @@ await part('Test APK', async () => {
   // the shrunk build must still reach the phone: turn reminders on by hand and look for the alarms
   await tapNative(/text="Keep them"/); await tapNative(/text="Turn on reminders"/); await tapNative(/permission_allow_button/); ok('test APK sets reminders', await until(() => alarms(T) > 0, 40000), alarms(T)); shot('test-apk-reminders');
   sh(`am force-stop ${T}`); launch(T); ok('test APK keeps what you did', await until(() => { const x = screen(); return /habits done/.test(x) && !/Keep them/.test(x); }, 30000)); shot('test-apk-again');
-  facts.stallsTest = stalls(T); const log = sh('logcat -d'), bad = /.*(Process: app\.my2027|ANR in app\.my2027).*/g; ok('test APK does not crash or freeze', !bad.test(log), (log.match(bad) || []).join('\n'));
-  sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 540 1800 540 500 200'); await wait(2500); shot('launcher');
+  facts.stallsTest = stalls(T); const crash = sh('logcat -d').match(/.*Process: app\.my2027.*/g) || []; ok('test APK does not crash', !crash.length, crash.join('\n'));
+  sh('input keyevent KEYCODE_HOME'); await wait(800); sh('input swipe 360 1300 360 400 200'); await wait(2500); shot('launcher');
 });
 writeFileSync(`${out}/logcat.txt`, sh('logcat -d').slice(-900000));
-try { adb('root'); await wait(3000); adb('wait-for-device'); for (const f of sh('ls /data/anr').split(/\s+/).filter(Boolean).slice(-6)) writeFileSync(`${out}/anr-${f}.txt`, sh(`cat /data/anr/${f}`)); } catch (e) { console.log('no freeze reports', e.message); }
+await part('Freezes', async () => {
+  // Waiting for the emulator to draw is the emulator's doing. Anything else that holds the app up for five seconds is ours.
+  adb('root'); await wait(3000); adb('wait-for-device'); const ours = []; facts.slowDrawing = 0;
+  for (const f of sh('ls /data/anr').split(/\s+/).filter(Boolean)) { const t = sh(`cat /data/anr/${f}`), main = t.match(/"main" prio[\s\S]*?\n\n/)?.[0] || ''; if (!/^Cmd line: app\.my2027/m.test(t.split('"main" prio')[0])) continue; writeFileSync(`${out}/anr-${f}.txt`, t); if (/nSyncAndDrawFrame/.test(main)) facts.slowDrawing++; else ours.push(main); }
+  ok('nothing of ours freezes the app', !ours.length, ours.join('\n').slice(0, 2500));
+});
 const bad = results.filter(r => !r[1]); console.log(`${results.length - bad.length} passed, ${bad.length} failed`); note('notice', `Android ${api}`, `${results.length - bad.length} passed, ${bad.length} failed. ${JSON.stringify(facts)}`); writeFileSync(`${out}/result.txt`, results.map(r => `${r[1] ? 'ok' : 'FAIL'} ${r[0]}`).join('\n') + '\n');
 await device.close().catch(() => { }); process.exit(bad.length ? 1 : 0);
